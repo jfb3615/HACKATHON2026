@@ -1,0 +1,11 @@
+inline size_t Model::getN() const {
+    return x.size();
+}
+
+inline Eigen::Vector3d Model::getX(size_t i) const {
+    return x[i];
+}
+
+inline Eigen::Vector3d Model::getV(size_t i) const {
+    return v[i];
+}
