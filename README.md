@@ -17,5 +17,13 @@ On Monday Nov 30 you will find me (project manager) in my office to help with an
 A directory structure for this work can be found in this repository, and CMakeLists.txt files have been prepared to build all the code you will put there. Source code goes in the src subdirectories, include files in those named directories next to the src directories. 
 The CMakeLists.txt will need tweaking if you like with packages besides Eigen.  
 
+# To build the code
+
+* cd HACKATHON2026
+* mkdir build
+* cd build
+* cmake ..
+* make
 
 
+So far, only the library libModule.so is built, because that is the only package which has been populated (by Nate) so far.  Others will be added to the build by the Project Manager as code is added. 
