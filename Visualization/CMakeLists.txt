@@ -12,5 +12,6 @@ find_package(Eigen3 REQUIRED)
 file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(${target} SHARED ${SOURCES})
-target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Visualization")
+target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}"
+"${CMAKE_CURRENT_SOURCE_DIR}/../Model")
 target_link_libraries(${target} PRIVATE Eigen3::Eigen)
