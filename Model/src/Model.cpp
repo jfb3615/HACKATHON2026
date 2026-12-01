@@ -19,7 +19,7 @@ Eigen::Vector3d mod(Eigen::Vector3d vec, double n) {
     return vec;
 }
 
-Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, rcSquared{length/4.0*length/4.0}, x(N), v(N), engine(seed) {
+Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, rho{N/(L*L*L)}, rcSquared{length/4.0*length/4.0}, x(N), v(N), engine(seed) {
     std::gamma_distribution<double> gamma(1.5, kB*initial_temp); // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
 
     for (int i{0}; i < N; i++) {
@@ -35,6 +35,8 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
 
     updateAcceleration();
 }
+
+Model::Model(size_t N, double rho, double initial_temp, int seed) : Model(std::cbrt(N/rho), N, initial_temp, seed) {}
 
 double Model::kineticEnergy() const {
     double total{0.0};
@@ -61,6 +63,10 @@ double Model::potentialEnergy() const {
         }
     }
     return total;
+}
+
+double Model::totalEnergy() const {
+    return kineticEnergy() + potentialEnergy();
 }
 
 double Model::virial() const {

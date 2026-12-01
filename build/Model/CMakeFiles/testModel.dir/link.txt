@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/testModel.dir/link.d CMakeFiles/testModel.dir/test/testModel.cpp.o -o testModel  -Wl,-rpath,/home/nate/HACKATHON2026/build/Model libModel.so

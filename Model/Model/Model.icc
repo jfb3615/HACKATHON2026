@@ -2,6 +2,14 @@ inline size_t Model::getN() const {
     return x.size();
 }
 
+inline double Model::getL() const {
+    return L;
+}
+
+inline double Model::getRho() const {
+    return rho;
+}
+
 inline Eigen::Vector3d Model::getX(size_t i) const {
     return x[i];
 }
