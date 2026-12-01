@@ -1,6 +1,0 @@
-/home/nate/HACKATHON2026/build/CMakeFiles/edit_cache.dir
-/home/nate/HACKATHON2026/build/CMakeFiles/rebuild_cache.dir
-/home/nate/HACKATHON2026/build/Model/CMakeFiles/Model.dir
-/home/nate/HACKATHON2026/build/Model/CMakeFiles/testModel.dir
-/home/nate/HACKATHON2026/build/Model/CMakeFiles/edit_cache.dir
-/home/nate/HACKATHON2026/build/Model/CMakeFiles/rebuild_cache.dir

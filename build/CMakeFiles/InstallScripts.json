@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/nate/HACKATHON2026/build/cmake_install.cmake",
-		"/home/nate/HACKATHON2026/build/Model/cmake_install.cmake"
-	],
-	"Parallel" : false
-}
