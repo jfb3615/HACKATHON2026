@@ -17,3 +17,7 @@ inline Eigen::Vector3d Model::getX(size_t i) const {
 inline Eigen::Vector3d Model::getV(size_t i) const {
     return v[i];
 }
+
+inline Eigen::Vector3d Model::getA(size_t i) const {
+    return a[i];
+}

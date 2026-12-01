@@ -10,7 +10,8 @@
 
 class Model {
     public:
-        Model(double length, size_t N, double initial_temp, int seed=234); // Uniform random positions with velocities from Boltzmann distrubution with temperature T
+        // Uniform random positions with velocities from Boltzmann distrubution with temperature T
+        Model(double length, size_t N, double initial_temp, int seed=234);
         Model(size_t N, double rho, double initial_temp, int seed=234);
         
         double kineticEnergy() const; // Calculates and returns total kinetic energy of the system
@@ -23,7 +24,7 @@ class Model {
         std::pair<double, Eigen::Vector3d> kick(size_t i, const Eigen::Vector3d &dv);
         std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv);
         
-        // Calculates and updates the current accleration vectors on all particles
+        // Evaluates potentials and updates the current accleration vectors on all particles
         double updateAcceleration();
 
         size_t getN() const;
@@ -31,6 +32,7 @@ class Model {
         double getRho() const;
         Eigen::Vector3d getX(size_t i) const;
         Eigen::Vector3d getV(size_t i) const;
+        Eigen::Vector3d getA(size_t i) const;
         
     private:
         double L;
