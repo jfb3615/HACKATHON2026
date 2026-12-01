@@ -1,3 +1,19 @@
+inline double Model::kineticEnergy() const {
+    return T;
+}
+
+inline double Model::potentialEnergy() const {
+    return U;
+}
+
+inline double Model::totalEnergy() const {
+    return E;
+}
+
+inline double Model::virial() const {
+    return V;
+}
+
 inline size_t Model::getN() const {
     return x.size();
 }

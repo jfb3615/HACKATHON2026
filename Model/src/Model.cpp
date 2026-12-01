@@ -19,7 +19,12 @@ Eigen::Vector3d mod(Eigen::Vector3d vec, double n) {
     return vec;
 }
 
-Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, rho{N/(L*L*L)}, rcSquared{length/4.0*length/4.0}, x(N), v(N), engine(seed) {
+Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, rho{N/(L*L*L)},
+                                                                       rcSquared{length/4.0*length/4.0},
+                                                                       x(N), v(N), a(N),
+                                                                       T(0), U(0), E(0), V(0),
+                                                                       Us(N, Eigen::VectorXd::Zero(N)),
+                                                                       engine(seed) {
     std::gamma_distribution<double> gamma(1.5, kB*initial_temp); // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
 
     for (int i{0}; i < N; i++) {
@@ -31,77 +36,47 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
         double sin_phi{std::sqrt(1.0 - cos_phi*cos_phi)};
         Eigen::Vector3d vVec{sin_phi * std::cos(theta), sin_phi * std::sin(theta), cos_phi};
         v[i] = vVec*speed; // Random vector with magnitude v
+
+        T += 0.5*m*speed*speed;
     }
+    E = T;
 
     updateAcceleration();
 }
 
 Model::Model(size_t N, double rho, double initial_temp, int seed) : Model(std::cbrt(N/rho), N, initial_temp, seed) {}
 
-double Model::kineticEnergy() const {
-    double total{0.0};
-    for (Eigen::Vector3d velocity : v) {
-        total += 0.5*m*(velocity.squaredNorm());
-    }
-    return total;
-}
-
-double Model::potentialEnergy() const {
-    double total{0.0};
-    for (int i{0}; i < x.size(); i++) {
-        for (int j{0}; j < i; j++) {
-            Eigen::Vector3d rVec{rVector(x[i], x[j])};
-            rVec[0] -= L * std::round(rVec[0]/L);
-            rVec[1] -= L * std::round(rVec[1]/L);
-            rVec[2] -= L * std::round(rVec[2]/L);
-
-            double rSquared{rVec.squaredNorm()};
-            if (rSquared > rcSquared) continue;
-
-            double b{std::pow(sigma*sigma/rSquared,3.0)};
-            total += 4.0*epsilon*b*(b-1.0);
-        }
-    }
-    return total;
-}
-
-double Model::totalEnergy() const {
-    return kineticEnergy() + potentialEnergy();
-}
-
-double Model::virial() const {
-    double total{0.0};
-    for (int i{0}; i < x.size(); i++) {
-        for (int j{0}; j < i; j++) {
-            Eigen::Vector3d rVec{rVector(x[i], x[j])};
-            rVec[0] -= L * std::round(rVec[0]/L);
-            rVec[1] -= L * std::round(rVec[1]/L);
-            rVec[2] -= L * std::round(rVec[2]/L);
-
-
-            double rSquared{rVec.squaredNorm()};
-            if (rSquared > rcSquared) continue;
-            
-            double b{std::pow(sigma*sigma/rSquared,3.0)};
-
-            Eigen::Vector3d F{24.0*epsilon/rSquared * b * (2.0*b - 1.0) * rVec};
-
-            total += rVec[0]*F[0] + rVec[1]*F[1] + rVec[2]*F[2];
-        }
-    }
-    return -0.5*total;
-}
-
 std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &dx) {
-    double U0{potentialEnergy()}; // Optimize this to only go over particles near particle i
+    double Ui0{Us[i].sum()};
+
     x[i] += dx;
     x[i] = mod(x[i], L);
-    return std::make_pair(potentialEnergy()-U0, x[i]);
+    
+    for (int j{0}; j < x.size(); j++) {
+        if (i == j) continue;
+        Eigen::Vector3d rVec{rVector(x[i], x[j])};
+        rVec[0] -= L * std::round(rVec[0]/L);
+        rVec[1] -= L * std::round(rVec[1]/L);
+        rVec[2] -= L * std::round(rVec[2]/L);
+
+        double rSquared{rVec.squaredNorm()};
+        if (rSquared > rcSquared) continue;
+
+        double b{std::pow(sigma*sigma/rSquared,3.0)};
+        Us[i][j] = 4.0*epsilon*b*(b-1.0);
+    }
+
+    double dU{Us[i].sum()-Ui0};
+    U += dU;
+    E += dU;
+    return std::make_pair(dU, x[i]);
 }
 
 std::pair<double, Eigen::Vector3d> Model::kick(size_t i, const Eigen::Vector3d &dv) {
     double dT{dv.squaredNorm() + v[i].dot(dv)};
     v[i] += dv;
+    T += dT;
+    E += dT;
     return std::make_pair(dT, v[i]);
 }
 
@@ -111,9 +86,10 @@ std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> Model::move_and_kick(size_t
     return std::make_tuple(a.first+b.first, a.second, b.second);
 }
 
-double Model::updateAcceleration() {
+void Model::updateAcceleration() {
     a.assign(x.size(), {0.0, 0.0, 0.0});
-    double total{0};
+    U = 0;
+    V = 0;
     for (int i{0}; i < x.size(); i++) {
         for (int j{0}; j < i; j++) {
             Eigen::Vector3d rVec{rVector(x[i], x[j])};
@@ -126,12 +102,13 @@ double Model::updateAcceleration() {
             
             double b{std::pow(sigma*sigma/rSquared,3.0)};
             Eigen::Vector3d da{24.0*epsilon/rSquared * b * (2.0*b - 1.0) * rVec / m};
-
-            total += 4.0*epsilon*b*(b-1.0);
-
+            
             a[i] += da;
             a[j] -= da;
+
+            U += 4.0*epsilon*b*(b-1.0);
+            V += (rVec[0]*da[0] + rVec[1]*da[1] + rVec[2]*da[2])*m;
         }
     }
-    return total;
+    E = T + U;
 }
