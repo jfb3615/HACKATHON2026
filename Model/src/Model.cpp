@@ -42,7 +42,7 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
     }
     E = T;
 
-    updateAcceleration();
+    update();
 }
 
 Model::Model(size_t N, double rho, double initial_temp, int seed) : Model(std::cbrt(N/rho), N, initial_temp, seed) {}
@@ -53,7 +53,7 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
     std::unique_lock lockU(mtx_U);
     std::unique_lock lockE(mtx_E);
     std::unique_lock lockV(mtx_V);
-    std::unique_lock lockX(mtx_x);
+    std::unique_lock lockx(mtx_x);
 
     std::shared_lock lockL(mtx_L);
     std::shared_lock lockRc(mtx_rcSquared);
@@ -102,7 +102,7 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
 std::pair<double, Eigen::Vector3d> Model::kick(size_t i, const Eigen::Vector3d &dv) {
     std::unique_lock lockT(mtx_T);
     std::unique_lock lockE(mtx_E);
-    std::unique_lock lockV(mtx_v);
+    std::unique_lock lockv(mtx_v);
 
     double dT{dv.squaredNorm() + v[i].dot(dv)};
     v[i] += dv;
@@ -111,30 +111,51 @@ std::pair<double, Eigen::Vector3d> Model::kick(size_t i, const Eigen::Vector3d &
     return std::make_pair(dT, v[i]);
 }
 
+void Model::move(const std::vector<Eigen::Vector3d> &dxs) {
+    std::unique_lock lockx(mtx_x);
+
+    std::shared_lock lockN(mtx_N);
+    std::shared_lock lockL(mtx_L);
+    
+    for (int i{0}; i < N; i++) {
+        x[i] += dxs[i];
+        x[i] = mod(x[i], L);
+    }
+}
+
+void Model::kick(const std::vector<Eigen::Vector3d> &dvs) {
+    std::unique_lock lockV(mtx_v);
+    std::shared_lock lockN(mtx_N);
+    for (int i{0}; i < N; i++) v[i] += dvs[i];
+}
+
 std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> Model::move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv) {
     std::pair<double, Eigen::Vector3d> a{move(i, dx)};
     std::pair<double, Eigen::Vector3d> b{kick(i, dv)};
     return std::make_tuple(a.first+b.first, a.second, b.second);
 }
 
-void Model::updateAcceleration() {
+void Model::update() {
     std::unique_lock lockUs(mtx_Us);
     std::unique_lock lockVs(mtx_Vs);
     std::unique_lock lockU(mtx_U);
     std::unique_lock lockE(mtx_E);
+    std::unique_lock lockT(mtx_T);
     std::unique_lock lockV(mtx_V);
-    std::unique_lock lockX(mtx_x);
-    std::unique_lock lockA(mtx_a);
-
+    std::unique_lock lockx(mtx_x);
+    std::unique_lock locka(mtx_a);
+    
     std::shared_lock lockN(mtx_N);
     std::shared_lock lockL(mtx_L);
     std::shared_lock lockRc(mtx_rcSquared);
-    std::shared_lock lockT(mtx_T);
+    std::shared_lock lockv(mtx_v);
     
     U = 0;
     V = 0;
+    T = 0;
     a.assign(N, {0.0, 0.0, 0.0});
     for (int i{0}; i < N; i++) {
+        T += 0.5*m*v[i].squaredNorm();
         for (int j{0}; j < i; j++) {
             Eigen::Vector3d rVec{rVector(x[i], x[j])};
             rVec[0] -= L * std::round(rVec[0]/L);

@@ -26,9 +26,13 @@ class Model {
         std::pair<double, Eigen::Vector3d> move(size_t i, const Eigen::Vector3d &dx);
         std::pair<double, Eigen::Vector3d> kick(size_t i, const Eigen::Vector3d &dv);
         std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv);
+
+        // Functions to change all particle positions and velocities without recalculating energies. For Molecular Dynamics
+        void move(const std::vector<Eigen::Vector3d> &dxs);
+        void kick(const std::vector<Eigen::Vector3d> &dvs);
         
-        // Evaluates potentials and updates the current accleration vectors on all particles
-        void updateAcceleration();
+        // Updates stored global energies and potentials for all particles
+        void update();
 
         size_t getN() const;
         double getL() const;

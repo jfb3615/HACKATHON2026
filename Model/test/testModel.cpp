@@ -21,7 +21,7 @@ int main() {
     std::cout << "V:    " << models[0].virial() << std::endl << std::endl;
 
     models[0].move(10, Eigen::Vector3d({0.5, 0.5, 0.5}));
-    models[0].updateAcceleration();
+    models[0].update();
     models[0].kick(10, {100.0,100.0,100.0});
 
     std::cout << "Temp: " << 2.0/3.0*models[0].kineticEnergy()/models[0].getN() << std::endl;
