@@ -19,11 +19,12 @@ Eigen::Vector3d mod(Eigen::Vector3d vec, double n) {
     return vec;
 }
 
-Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, rho{N/(L*L*L)},
+Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, N{N}, rho{N/(L*L*L)},
                                                                        rcSquared{length/4.0*length/4.0},
                                                                        x(N), v(N), a(N),
                                                                        T(0), U(0), E(0), V(0),
                                                                        Us(N, Eigen::VectorXd::Zero(N)),
+                                                                       Vs(N, Eigen::VectorXd::Zero(N)),
                                                                        engine(seed) {
     std::gamma_distribution<double> gamma(1.5, kB*initial_temp); // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
 
@@ -47,32 +48,62 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
 Model::Model(size_t N, double rho, double initial_temp, int seed) : Model(std::cbrt(N/rho), N, initial_temp, seed) {}
 
 std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &dx) {
-    double Ui0{Us[i].sum()};
+    std::unique_lock lockUs(mtx_Us);
+    std::unique_lock lockVs(mtx_Vs);
+    std::unique_lock lockU(mtx_U);
+    std::unique_lock lockE(mtx_E);
+    std::unique_lock lockV(mtx_V);
+    std::unique_lock lockX(mtx_x);
 
+    std::shared_lock lockL(mtx_L);
+    std::shared_lock lockRc(mtx_rcSquared);
+    
+    double Ui0{Us[i].sum()};
+    double Vi0{Vs[i].sum()};
+    
     x[i] += dx;
     x[i] = mod(x[i], L);
     
-    for (int j{0}; j < x.size(); j++) {
+    for (int j{0}; j < N; j++) {
         if (i == j) continue;
         Eigen::Vector3d rVec{rVector(x[i], x[j])};
         rVec[0] -= L * std::round(rVec[0]/L);
         rVec[1] -= L * std::round(rVec[1]/L);
         rVec[2] -= L * std::round(rVec[2]/L);
-
+        
         double rSquared{rVec.squaredNorm()};
         if (rSquared > rcSquared) continue;
-
+        
         double b{std::pow(sigma*sigma/rSquared,3.0)};
-        Us[i][j] = 4.0*epsilon*b*(b-1.0);
+        Eigen::Vector3d da{24.0*epsilon/rSquared * b * (2.0*b - 1.0) * rVec / m};
+
+        double dU{4.0*epsilon*b*(b-1.0)};
+        Us[i][j] = dU;
+        Us[j][i] = dU;
+        
+        double dV{(rVec[0]*da[0] + rVec[1]*da[1] + rVec[2]*da[2])*m};
+        Vs[i][j] = dV;
+        Vs[j][i] = dV;
     }
 
     double dU{Us[i].sum()-Ui0};
     U += dU;
     E += dU;
+
+    double dV{Vs[i].sum()-Vi0};
+    V += dV;
+
+    if (std::isinf(U)) std::cout << "Potential has diverged." << std::endl;
+    // if (std::isnan(U)) updateAcceleration();
+
     return std::make_pair(dU, x[i]);
 }
 
 std::pair<double, Eigen::Vector3d> Model::kick(size_t i, const Eigen::Vector3d &dv) {
+    std::unique_lock lockT(mtx_T);
+    std::unique_lock lockE(mtx_E);
+    std::unique_lock lockV(mtx_v);
+
     double dT{dv.squaredNorm() + v[i].dot(dv)};
     v[i] += dv;
     T += dT;
@@ -87,16 +118,29 @@ std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> Model::move_and_kick(size_t
 }
 
 void Model::updateAcceleration() {
-    a.assign(x.size(), {0.0, 0.0, 0.0});
+    std::unique_lock lockUs(mtx_Us);
+    std::unique_lock lockVs(mtx_Vs);
+    std::unique_lock lockU(mtx_U);
+    std::unique_lock lockE(mtx_E);
+    std::unique_lock lockV(mtx_V);
+    std::unique_lock lockX(mtx_x);
+    std::unique_lock lockA(mtx_a);
+
+    std::shared_lock lockN(mtx_N);
+    std::shared_lock lockL(mtx_L);
+    std::shared_lock lockRc(mtx_rcSquared);
+    std::shared_lock lockT(mtx_T);
+    
     U = 0;
     V = 0;
-    for (int i{0}; i < x.size(); i++) {
+    a.assign(N, {0.0, 0.0, 0.0});
+    for (int i{0}; i < N; i++) {
         for (int j{0}; j < i; j++) {
             Eigen::Vector3d rVec{rVector(x[i], x[j])};
             rVec[0] -= L * std::round(rVec[0]/L);
             rVec[1] -= L * std::round(rVec[1]/L);
             rVec[2] -= L * std::round(rVec[2]/L);
-
+            
             double rSquared{rVec.squaredNorm()};
             if (rSquared > rcSquared) continue;
             
@@ -105,10 +149,20 @@ void Model::updateAcceleration() {
             
             a[i] += da;
             a[j] -= da;
-
-            U += 4.0*epsilon*b*(b-1.0);
-            V += (rVec[0]*da[0] + rVec[1]*da[1] + rVec[2]*da[2])*m;
+            
+            double dU{4.0*epsilon*b*(b-1.0)};
+            Us[i][j] = dU;
+            Us[j][i] = dU;
+            U += dU;
+            
+            double dV{(rVec[0]*da[0] + rVec[1]*da[1] + rVec[2]*da[2])*m};
+            Vs[i][j] = dV;
+            Vs[j][i] = dV;
+            V += dV;
         }
     }
+    
+    if (std::isinf(U)) std::cout << "Potential has diverged." << std::endl;
+
     E = T + U;
 }

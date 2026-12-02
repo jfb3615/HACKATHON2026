@@ -2,12 +2,14 @@
 #define Model_h 1
 
 #include <cmath>
+#include <mutex>
 #include <atomic>
 #include <random>
 #include <vector>
 #include <numbers>
 #include <iostream>
 #include <Eigen/Dense>
+#include <shared_mutex>
 
 class Model {
     public:
@@ -34,8 +36,12 @@ class Model {
         Eigen::Vector3d getX(size_t i) const;
         Eigen::Vector3d getV(size_t i) const;
         Eigen::Vector3d getA(size_t i) const;
+        std::vector<Eigen::Vector3d> getX() const;
+        std::vector<Eigen::Vector3d> getV() const;
+        std::vector<Eigen::Vector3d> getA() const;
         
     private:
+        size_t N;
         double L;
         double rho;
         double rcSquared{6.25};
@@ -45,11 +51,29 @@ class Model {
         double E;
         double V;
 
-        std::vector<Eigen::Vector3d> Us;
+        std::vector<Eigen::VectorXd> Us;
+        std::vector<Eigen::VectorXd> Vs;
         
         std::vector<Eigen::Vector3d> x;
         std::vector<Eigen::Vector3d> v;
         std::vector<Eigen::Vector3d> a;
+
+        mutable std::shared_mutex mtx_N;
+        mutable std::shared_mutex mtx_L;
+        mutable std::shared_mutex mtx_rho;
+        mutable std::shared_mutex mtx_rcSquared;
+
+        mutable std::shared_mutex mtx_Us;
+        mutable std::shared_mutex mtx_Vs;
+
+        mutable std::shared_mutex mtx_U;
+        mutable std::shared_mutex mtx_T;
+        mutable std::shared_mutex mtx_E;
+        mutable std::shared_mutex mtx_V;
+
+        mutable std::shared_mutex mtx_x;
+        mutable std::shared_mutex mtx_v;
+        mutable std::shared_mutex mtx_a;
         
         std::mt19937 engine;
 };

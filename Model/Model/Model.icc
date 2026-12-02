@@ -1,39 +1,64 @@
-inline double Model::kineticEnergy() const {
-    return T;
-}
-
-inline double Model::potentialEnergy() const {
-    return U;
-}
-
-inline double Model::totalEnergy() const {
-    return E;
-}
-
-inline double Model::virial() const {
-    return V;
-}
-
 inline size_t Model::getN() const {
-    return x.size();
+    std::shared_lock lock(mtx_N);
+    return N;
 }
 
 inline double Model::getL() const {
+    std::shared_lock lock(mtx_L);
     return L;
 }
 
 inline double Model::getRho() const {
+    std::shared_lock lock(mtx_rho);
     return rho;
 }
 
+inline double Model::kineticEnergy() const {
+    std::shared_lock lock(mtx_T);
+    return T;
+}
+
+inline double Model::potentialEnergy() const {
+    std::shared_lock lock(mtx_U);
+    return U;
+}
+
+inline double Model::totalEnergy() const {
+    std::shared_lock lock(mtx_E);
+    return E;
+}
+
+inline double Model::virial() const {
+    std::shared_lock lock(mtx_V);
+    return V;
+}
+
 inline Eigen::Vector3d Model::getX(size_t i) const {
+    std::shared_lock lock(mtx_x);
     return x[i];
 }
 
 inline Eigen::Vector3d Model::getV(size_t i) const {
+    std::shared_lock lock(mtx_v);
     return v[i];
 }
 
 inline Eigen::Vector3d Model::getA(size_t i) const {
+    std::shared_lock lock(mtx_a);
     return a[i];
+}
+
+inline std::vector<Eigen::Vector3d> Model::getX() const {
+    std::shared_lock lock(mtx_x);
+    return x;
+}
+
+inline std::vector<Eigen::Vector3d> Model::getV() const {
+    std::shared_lock lock(mtx_v);
+    return v;
+}
+
+inline std::vector<Eigen::Vector3d> Model::getA() const {
+    std::shared_lock lock(mtx_a);
+    return a;
 }
