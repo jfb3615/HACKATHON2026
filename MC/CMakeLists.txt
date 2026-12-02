@@ -14,5 +14,20 @@ file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(${target} SHARED ${SOURCES})
 target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/MC")
-target_link_libraries(${target} PRIVATE Eigen3::Eigen)
+target_link_libraries(${target} PRIVATE
+    Eigen3::Eigen
+    Model
+)
 
+# MC test executable
+add_executable(testMC
+    "${CMAKE_CURRENT_SOURCE_DIR}/test/testMC.cpp"
+)
+
+target_include_directories(testMC PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/MC"
+)
+
+target_link_libraries(testMC PRIVATE
+    MC Model Eigen3::Eigen
+)
