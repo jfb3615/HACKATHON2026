@@ -23,6 +23,6 @@ int main(int argc, char **argv)
 
 std::vector<Eigen::Vector3d> getModel()
 {
-    
+  return {};
 
 }

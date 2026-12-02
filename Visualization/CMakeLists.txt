@@ -18,5 +18,8 @@ target_link_libraries(${target} PRIVATE Eigen3::Eigen SoQt::SoQt)
 file(GLOB BOUNCESOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*.cpp")
 
 add_executable(bounce ${BOUNCESOURCES})
-target_link_libraries(bounce PRIVATE SoQt::SoQt)
+target_link_libraries(bounce PRIVATE SoQt::SoQt Eigen3::Eigen)
+target_include_directories(bounce PUBLIC
+"${CMAKE_CURRENT_SOURCE_DIR}"
+"${CMAKE_CURRENT_SOURCE_DIR}/../Model")
 
