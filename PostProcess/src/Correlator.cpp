@@ -16,7 +16,7 @@ Correlator::Correlator(const Model& model): Ntotal{0}, L{model.getL()}, NConfigs
 
     double binSpacing = sqrt(3.0)*model.getL()/2.0/100.;
 
-    for(int i=0; i<N-1; i++){
+    for(int i=0; i<N; i++){
         for(int j=0; j<i; j++){
             Eigen::Vector3d rVector = (model.getX(i) - model.getX(j));
             double r = minImage(rVector,L).norm();
@@ -24,8 +24,6 @@ Correlator::Correlator(const Model& model): Ntotal{0}, L{model.getL()}, NConfigs
         }
     }
 }
-
-
 
 void Correlator::addModel(const Model& model){
     int N = model.getN();
@@ -35,7 +33,7 @@ void Correlator::addModel(const Model& model){
 
     double binSpacing = sqrt(3.0)*model.getL()/2.0/100.;
 
-    for(int i=0; i<N-1; i++){
+    for(int i=0; i<N; i++){
         for(int j=0; j<i; j++){
             Eigen::Vector3d rVector = (model.getX(i) - model.getX(j));
             double r = minImage(rVector,L).norm();
