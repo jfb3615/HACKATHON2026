@@ -15,12 +15,14 @@ add_library(${target} SHARED ${SOURCES})
 target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/PostProcess" "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
 target_link_libraries(${target} PUBLIC Eigen3::Eigen)
 
-
-
 file(GLOB CORRTESTSOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*.cpp")
 
+find_package(Qat REQUIRED)
+set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
+
 add_executable(corrtest ${CORRTESTSOURCES})
-target_link_libraries(corrtest PRIVATE Model Eigen3::Eigen)
+target_link_libraries(corrtest PRIVATE Model PostProcess Eigen3::Eigen Qat::QatDataAnalysis Qat::QatPlotting
+                        Qat::QatPlotWidgets Qat::QatPlotting Qt6::Widgets Qt6::Gui Qt6::Core)
 target_include_directories(corrtest PUBLIC
 "${CMAKE_CURRENT_SOURCE_DIR}"
 "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
