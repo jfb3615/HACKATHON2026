@@ -15,8 +15,7 @@
 #include <Inventor/nodes/SoCube.h>
 #include <Inventor/nodes/SoLightModel.h>
 #include <Inventor/nodes/SoDrawStyle.h>
-#include <Eigen/Dense>
-#include <vector>
+
 
 namespace {   // file-local
 constexpr double TARGET_FPS     = 30.0;               // display rate
@@ -100,7 +99,6 @@ void AtomScene::update()
         const auto& p = x[i];
         _translations[i]->translation.setValue(p.x(), p.y(), p.z());
     }
-
 }
 
 void AtomScene::onFrame(void* self, SoSensor*)
