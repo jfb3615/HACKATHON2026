@@ -1,5 +1,5 @@
 #include "../../Model/Model/Model.h"
-#include "../MD/MD.h"
+#include "../MD/MolecularDynamo.h"
 
 #include <iomanip>
 #include <iostream>
