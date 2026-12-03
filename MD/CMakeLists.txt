@@ -15,7 +15,7 @@ add_library(${target} SHARED ${SOURCES})
 target_include_directories(${target} PUBLIC
 "${CMAKE_CURRENT_SOURCE_DIR}"
 "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
-target_link_libraries(${target} PRIVATE Eigen3::Eigen)
+target_link_libraries(${target} PUBLIC Model Eigen3::Eigen )
 
 file(GLOB TESTSOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*.cpp")
 
@@ -25,4 +25,4 @@ target_include_directories("test${target}" PUBLIC
 "${CMAKE_CURRENT_SOURCE_DIR}"
 "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
 
-target_link_libraries ("test${target}" PRIVATE Eigen3::Eigen -L${CMAKE_CURRENT_BINARY_DIR}/../Model -lModel ${target})
+target_link_libraries ("test${target}" PRIVATE ${target} Model Eigen3::Eigen  )
