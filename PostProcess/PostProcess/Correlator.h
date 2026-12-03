@@ -9,19 +9,22 @@
 
 class Correlator{
     public:
+        //Constructs the correlator given a model
         Correlator(const Model&);
-        void addModel(const Model&);
-        const Hist1D& getCounts(); //n(r)
-        Hist1D getPairCorrelation(); //g(r)
+        
+        //Constructs the correlator given the size of the box
+        Correlator(double L, int nBins);
 
-        int getNtotal();
+        //Adding model extracts the positions of the particles and dumps the minimum image distances into the number density function
+        void addModel(const Model&);
+
+        const Hist1D& getCounts(); //Outputs n(r) number density function(r)
+        Hist1D getPairCorrelation(); //Outputs g(r) pair correlation function(r)
     
     private:
-        Hist1D histogram;
-        int Ntotal;
-        int NConfigs;
-        double binSpacing;
-        double L;
+        Hist1D numberDensity; //n(r)
+        int NConfigs; //The number of pairs counted by the correlator
+        double L; //Size of the box
 };
 
 #endif
