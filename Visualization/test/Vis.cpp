@@ -5,8 +5,9 @@
 #include <QWidget>
 
 #include "Visualization/AtomScene.h"
-#include "Visualization/visualization.h"
 #include "Model/Model.h"
+
+constexpr int WINDOW_SIZE = 1200;            // px
 
 int main(int argc, char **argv)
 {
@@ -19,27 +20,23 @@ int main(int argc, char **argv)
 
   // Make a main window:
   QWidget mainwin;
-  mainwin.resize(Visualization::WINDOW_SIZE, Visualization::WINDOW_SIZE);
+  mainwin.resize(WINDOW_SIZE, WINDOW_SIZE);
 
   // Initialize SoQt
   SoQt::init(&mainwin);
 
-  // LJ units: N atoms at reduced density rho and temperature T
   const size_t N = 108;
   const double rho = 0.8;
   const double T = 1.0;
   Model model(N, rho, T);
 
-  // animate() draws the first frame right away (so viewAll() frames the real
-  // box), then polls the model every frame. The scene only sees copies.
-  Visualization::AtomScene scene;
-  scene.animate([&model] { return model.getX(); }, model.getL());
+  AtomScene scene(&model);
 
   // Initialize an examiner viewer:
   SoQtExaminerViewer eviewer(&mainwin);
   eviewer.setDoubleBuffer(false);
 
-  eviewer.setSceneGraph(scene.root());
+  eviewer.setSceneGraph(scene.getSceneGraph());
   eviewer.viewAll();
   eviewer.show();
 
