@@ -1,9 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/cmake_install.cmake",
-		"/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/Model/cmake_install.cmake",
-		"/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/MC/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

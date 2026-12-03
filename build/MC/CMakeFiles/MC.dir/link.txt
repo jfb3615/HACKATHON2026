@@ -1,1 +1,0 @@
-/Applications/mesasdk/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libMC.dylib -install_name @rpath/libMC.dylib CMakeFiles/MC.dir/src/Metropolis.cpp.o CMakeFiles/MC.dir/src/Monitor.cpp.o  -Wl,-rpath,"/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/Model" ../Model/libModel.dylib

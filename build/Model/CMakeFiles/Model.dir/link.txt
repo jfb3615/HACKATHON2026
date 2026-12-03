@@ -1,1 +1,0 @@
-/Applications/mesasdk/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libModel.dylib -install_name @rpath/libModel.dylib CMakeFiles/Model.dir/src/Model.cpp.o
