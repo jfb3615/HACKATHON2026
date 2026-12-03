@@ -6,7 +6,7 @@
 
 int main() {
 
-    // Simulation parameters
+    // simulation parameters
     constexpr unsigned int N = 100;
 
     constexpr double density = 0.8;
@@ -19,15 +19,15 @@ int main() {
     constexpr double minAcceptance = 0.30;
     constexpr double maxAcceptance = 0.70;
 
-    // Initialize physical system and Metropolis sampler
+    // initialize physical system and MCMC sampler
     Model system(N, density, temperature);
     Metropolis sampler(system, temperature);
 
     double delta = 0.1;
 
-    // -----------------------------------------
+    // --------------------------------------------------------------
     // BURN-IN
-    // -----------------------------------------
+    // --------------------------------------------------------------
 
     std::cout << "Starting burn-in...\n";
 
@@ -52,10 +52,7 @@ int main() {
                 delta *= 1.1;
             }
 
-            std::cout
-                << "Burn-in step: " << step + 1
-                << " | Acceptance rate: " << rate
-                << '\n';
+            std::cout << "Burn-in step: " << step + 1 << " | Acceptance rate: " << rate << '\n';
 
             accepted = 0;
             attempted = 0;
@@ -64,9 +61,9 @@ int main() {
 
     std::cout << "Burn-in complete.\n\n";
 
-    // -----------------------------------------
+    // --------------------------------------------------------------
     // SAMPLING
-    // -----------------------------------------
+    // --------------------------------------------------------------
 
     std::cout << "Starting sampling...\n";
 
@@ -84,20 +81,17 @@ int main() {
 
             double rate = static_cast<double>(accepted) / attempted;
 
-            std::cout
-                << "Sampling step: " << step + 1
-                << " | Acceptance rate: " << rate
-                << '\n';
+            std::cout << "Sampling step: " << step + 1 << " | Acceptance rate: " << rate << '\n';
         }
     }
 
-    // -----------------------------------------
+    // --------------------------------------------------------------
     // RESULTS
-    // -----------------------------------------
+    // --------------------------------------------------------------
 
     std::cout << "\nSimulation completed.\n";
 
-    std::cout << "Overall sampling acceptance rate: "
+    std::cout << "Overall acceptance rate: "
               << static_cast<double>(accepted) / attempted
               << '\n';
 

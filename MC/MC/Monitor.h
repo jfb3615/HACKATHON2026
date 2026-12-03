@@ -9,21 +9,20 @@ class MCMC_Monitor {
 public:
     MCMC_Monitor() = default;
 
-    // Store observables from one Monte Carlo sweep
     void record(const Sample& sample);
 
-    // Calculate averages over all recorded sweeps
+    // calculate averages over all recorded sweeps
     double meanEnergy() const;
     double meanVirial() const;
     double meanAcceptance() const;
 
-    // Statistical analysis
+    // statistical analysis
     double energyAutocorrelation(std::size_t lag) const;
 
-    // Access recorded samples
+    // access recorded samples
     const std::vector<Sample>& getSamples() const;
 
-    // Clear stored data
+    // clear stored data
     void reset();
 
 private:

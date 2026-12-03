@@ -8,18 +8,16 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(SoQt CONFIG REQUIRED)
 find_package(Eigen3 REQUIRED)
+
+# Library: draws a Model it is given a (non-owning) pointer to.
 file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(${target} SHARED ${SOURCES})
-target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}"
-                                                                             "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
-target_link_libraries(${target} PRIVATE Eigen3::Eigen SoQt::SoQt)
+target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(${target} PUBLIC Eigen3::Eigen SoQt::SoQt Model)
 
+# Test harness: owns the Model and hands the scene a pointer to it.
 file(GLOB VISSOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*.cpp")
 
 add_executable(Vis ${VISSOURCES})
-target_link_libraries(Vis PRIVATE SoQt::SoQt Eigen3::Eigen)
-target_include_directories(Vis PUBLIC
-"${CMAKE_CURRENT_SOURCE_DIR}"
-"${CMAKE_CURRENT_SOURCE_DIR}/../Model")
-
+target_link_libraries(Vis PRIVATE ${target} Model)
