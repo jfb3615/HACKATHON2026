@@ -72,7 +72,13 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
         rVec[2] -= L * std::round(rVec[2]/L);
         
         double rSquared{rVec.squaredNorm()};
-        if (rSquared > rcSquared) continue;
+        if (rSquared > rcSquared) {
+            Us[i][j] = 0;
+            Us[j][i] = 0;
+            Vs[i][j] = 0;
+            Vs[j][i] = 0;
+            continue;
+        }
         
         double b{std::pow(sigma*sigma/rSquared,3.0)};
         Eigen::Vector3d da{24.0*epsilon/rSquared * b * (2.0*b - 1.0) * rVec / m};
@@ -94,7 +100,6 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
     V += dV;
 
     if (std::isinf(U)) std::cout << "Potential has diverged." << std::endl;
-    // if (std::isnan(U)) updateAcceleration();
 
     return std::make_pair(dU, x[i]);
 }
@@ -150,10 +155,12 @@ void Model::update() {
     std::shared_lock lockRc(mtx_rcSquared);
     std::shared_lock lockv(mtx_v);
     
+    T = 0;
     U = 0;
     V = 0;
-    T = 0;
     a.assign(N, {0.0, 0.0, 0.0});
+    Us.assign(N, Eigen::VectorXd::Zero(N));
+    Vs.assign(N, Eigen::VectorXd::Zero(N));
     for (int i{0}; i < N; i++) {
         T += 0.5*m*v[i].squaredNorm();
         for (int j{0}; j < i; j++) {
