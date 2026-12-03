@@ -9,11 +9,18 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Eigen3 REQUIRED)
 
+
+find_package(Qat                 REQUIRED)
+
+set(CMAKE_MACOSX_RPATH 1)
+set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
+
+
 file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(${target} SHARED ${SOURCES})
 target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/PostProcess" "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
-target_link_libraries(${target} PUBLIC Eigen3::Eigen)
+target_link_libraries(${target} PUBLIC Eigen3::Eigen Qat::QatDataAnalysis )
 
 file(GLOB CORRTESTSOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*.cpp")
 
