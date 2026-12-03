@@ -17,23 +17,26 @@ class Model {
         Model(double length, size_t N, double initial_temp, int seed=234);
         Model(size_t N, double rho, double initial_temp, int seed=234);
         
+        // For Monte Carlo: Functions to change particle posisiton and energies
+        // Returns change in total energy and updated position/velocity vectors
+        std::pair<double, Eigen::Vector3d> move(size_t i, const Eigen::Vector3d &dx);
+        std::pair<double, Eigen::Vector3d> kick(size_t i, const Eigen::Vector3d &dv);
+        std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv);
+
+        // For Molecular Dynamics: Functions to change all particle positions and velocities without recalculating energies
+        void move(const std::vector<Eigen::Vector3d> &dxs);
+        void kick(const std::vector<Eigen::Vector3d> &dvs);
+        void move_and_kick(const std::vector<Eigen::Vector3d> &dxs, const std::vector<Eigen::Vector3d> &dvs);
+        
+        // Updates stored global energies and potentials for all particles
+        void update();
+        
+        // Return energy values
         double kineticEnergy() const;
         double potentialEnergy() const;
         double totalEnergy() const;
         double virial() const;
         
-        // All return change in total energy of the system and then the updated position/velocity vectors of the ith particle
-        std::pair<double, Eigen::Vector3d> move(size_t i, const Eigen::Vector3d &dx);
-        std::pair<double, Eigen::Vector3d> kick(size_t i, const Eigen::Vector3d &dv);
-        std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv);
-
-        // Functions to change all particle positions and velocities without recalculating energies. For Molecular Dynamics
-        void move(const std::vector<Eigen::Vector3d> &dxs);
-        void kick(const std::vector<Eigen::Vector3d> &dvs);
-        
-        // Updates stored global energies and potentials for all particles
-        void update();
-
         size_t getN() const;
         double getL() const;
         double getRho() const;
@@ -66,14 +69,14 @@ class Model {
         mutable std::shared_mutex mtx_L;
         mutable std::shared_mutex mtx_rho;
         mutable std::shared_mutex mtx_rcSquared;
-
-        mutable std::shared_mutex mtx_Us;
-        mutable std::shared_mutex mtx_Vs;
-
+        
         mutable std::shared_mutex mtx_U;
         mutable std::shared_mutex mtx_T;
         mutable std::shared_mutex mtx_E;
         mutable std::shared_mutex mtx_V;
+
+        mutable std::shared_mutex mtx_Us;
+        mutable std::shared_mutex mtx_Vs;
 
         mutable std::shared_mutex mtx_x;
         mutable std::shared_mutex mtx_v;

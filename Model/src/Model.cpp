@@ -20,27 +20,25 @@ Eigen::Vector3d mod(Eigen::Vector3d vec, double n) {
 }
 
 Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, N{N}, rho{N/(L*L*L)},
-                                                                       rcSquared{length/4.0*length/4.0},
                                                                        x(N), v(N), a(N),
                                                                        T(0), U(0), E(0), V(0),
                                                                        Us(N, Eigen::VectorXd::Zero(N)),
                                                                        Vs(N, Eigen::VectorXd::Zero(N)),
                                                                        engine(seed) {
-    std::gamma_distribution<double> gamma(1.5, kB*initial_temp); // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
+    // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
+    std::gamma_distribution<double> gamma(1.5, kB*initial_temp);
 
     for (int i{0}; i < N; i++) {
-        x[i] = {u(engine)*L, u(engine)*L, u(engine)*L}; // NEED TO UPDATE
+        // Random position vector
+        x[i] = {u(engine)*L, u(engine)*L, u(engine)*L}; // Might need to update if potential diverges on initialization
 
-        double speed{std::sqrt(2.0*gamma(engine)/m)}; // Speed drawn from maxwell botlzmann distrbution with temperature T
+        // Random velocity vector
         double theta{2.0*std::numbers::pi*u(engine)};
         double cos_phi{2.0*u(engine)-1.0};
         double sin_phi{std::sqrt(1.0 - cos_phi*cos_phi)};
         Eigen::Vector3d vVec{sin_phi * std::cos(theta), sin_phi * std::sin(theta), cos_phi};
-        v[i] = vVec*speed; // Random vector with magnitude v
-
-        T += 0.5*m*speed*speed;
+        v[i] = vVec * std::sqrt(2.0*gamma(engine)/m); // Speed drawn from maxwell botlzmann distrbution with temperature T
     }
-    E = T;
 
     update();
 }
@@ -48,12 +46,12 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
 Model::Model(size_t N, double rho, double initial_temp, int seed) : Model(std::cbrt(N/rho), N, initial_temp, seed) {}
 
 std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &dx) {
-    std::unique_lock lockUs(mtx_Us);
-    std::unique_lock lockVs(mtx_Vs);
     std::unique_lock lockU(mtx_U);
     std::unique_lock lockE(mtx_E);
     std::unique_lock lockV(mtx_V);
     std::unique_lock lockx(mtx_x);
+    std::unique_lock lockUs(mtx_Us);
+    std::unique_lock lockVs(mtx_Vs);
 
     std::shared_lock lockL(mtx_L);
     std::shared_lock lockRc(mtx_rcSquared);
@@ -141,12 +139,12 @@ std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> Model::move_and_kick(size_t
 }
 
 void Model::update() {
-    std::unique_lock lockUs(mtx_Us);
-    std::unique_lock lockVs(mtx_Vs);
     std::unique_lock lockU(mtx_U);
     std::unique_lock lockE(mtx_E);
     std::unique_lock lockT(mtx_T);
     std::unique_lock lockV(mtx_V);
+    std::unique_lock lockUs(mtx_Us);
+    std::unique_lock lockVs(mtx_Vs);
     std::unique_lock lockx(mtx_x);
     std::unique_lock locka(mtx_a);
     
