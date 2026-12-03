@@ -1,2 +1,2 @@
 # do not commit the build area
-*build/
+*build/.DS_Store
