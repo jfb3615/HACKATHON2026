@@ -44,11 +44,14 @@ void Correlator::addModel(const Model& model){
     }
 }
 
-
-const Hist1D& Correlator::getHistogram() {
-    double weight = L*L*L/NConfigs;
-    histogram*=weight;
+const Hist1D& Correlator::getCounts() {
     return histogram;
+}
+
+Hist1D Correlator::getPairCorrelation() {
+    Hist1D g = histogram;
+    g*= L*L*L/NConfigs;
+    return g;
 }
 
 

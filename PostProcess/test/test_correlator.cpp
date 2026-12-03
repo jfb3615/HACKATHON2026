@@ -17,14 +17,15 @@ int main (int argc, char * * argv) {
     Model model(100.0, 1000, 0.5);
 
     Correlator corr(model);
-    corr.addModel(model);
-    corr.addModel(model);
-    corr.addModel(model);
-    corr.addModel(model);
-    corr.addModel(model);
-    corr.addModel(model);
+    // corr.addModel(model);
+    // corr.addModel(model);
+    // corr.addModel(model);
+    // corr.addModel(model);
+    // corr.addModel(model);
+    // corr.addModel(model);
 
-    PlotHist1D plotHistogram{corr.getHistogram()};
+    Hist1D g = corr.getPairCorrelation();
+    PlotHist1D plotHistogram{g};
 
   //===============================================
                     //Windowing

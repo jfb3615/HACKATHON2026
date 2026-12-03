@@ -11,7 +11,8 @@ class Correlator{
     public:
         Correlator(const Model&);
         void addModel(const Model&);
-        const Hist1D& getHistogram();
+        const Hist1D& getCounts(); //n(r)
+        Hist1D getPairCorrelation(); //g(r)
 
         int getNtotal();
     
