@@ -1,0 +1,1993 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/uname"
+      - "/usr/local/opt/qt/bin/uname"
+      - "/opt/homebrew/bin/uname"
+      - "/opt/homebrew/sbin/uname"
+      - "/usr/local/bin/uname"
+      - "/System/Cryptexes/App/usr/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineSystem.cmake:218 (message)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      The system is: Darwin - 27.0.0 - arm64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeUnixFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gmake"
+      - "make"
+      - "smake"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/gmake"
+      - "/usr/local/opt/qt/bin/gmake"
+      - "/opt/homebrew/bin/gmake"
+      - "/opt/homebrew/sbin/gmake"
+      - "/usr/local/bin/gmake"
+      - "/System/Cryptexes/App/usr/bin/gmake"
+      - "/usr/bin/gmake"
+      - "/bin/gmake"
+      - "/usr/sbin/gmake"
+      - "/sbin/gmake"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gmake"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gmake"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gmake"
+      - "/pkg/env/global/bin/gmake"
+      - "/opt/X11/bin/gmake"
+      - "/Library/Apple/usr/bin/gmake"
+      - "/opt/miniconda3/bin/gmake"
+      - "/opt/miniconda3/condabin/gmake"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gmake"
+      - "/Applications/mesasdk/bin/make"
+      - "/usr/local/opt/qt/bin/make"
+      - "/opt/homebrew/bin/make"
+      - "/opt/homebrew/sbin/make"
+      - "/usr/local/bin/make"
+      - "/System/Cryptexes/App/usr/bin/make"
+    found: "/usr/bin/make"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompiler.cmake:73 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:69 (_cmake_find_compiler)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER"
+    description: "CXX compiler"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "c++"
+      - "g++"
+      - "cl"
+      - "bcc"
+      - "icpx"
+      - "icx"
+      - "clang++"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    found: "/Applications/mesasdk/bin/c++"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:501 (find_file)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:538 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/opt/homebrew/share/cmake/Modules/"
+    found: "/opt/homebrew/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /Applications/mesasdk/bin/c++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+      
+      The CXX compiler identification is GNU, found in:
+        /Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/4.4.4/CompilerIdCXX/a.out
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_AR"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ar"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    found: "/Applications/mesasdk/bin/ar"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_RANLIB"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ranlib"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/ranlib"
+      - "/usr/local/opt/qt/bin/ranlib"
+      - "/opt/homebrew/bin/ranlib"
+      - "/opt/homebrew/sbin/ranlib"
+      - "/usr/local/bin/ranlib"
+      - "/System/Cryptexes/App/usr/bin/ranlib"
+    found: "/usr/bin/ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_STRIP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "strip"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/strip"
+      - "/usr/local/opt/qt/bin/strip"
+      - "/opt/homebrew/bin/strip"
+      - "/opt/homebrew/sbin/strip"
+      - "/usr/local/bin/strip"
+      - "/System/Cryptexes/App/usr/bin/strip"
+    found: "/usr/bin/strip"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_LINKER"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ld"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/ld"
+      - "/usr/local/opt/qt/bin/ld"
+      - "/opt/homebrew/bin/ld"
+      - "/opt/homebrew/sbin/ld"
+      - "/usr/local/bin/ld"
+      - "/System/Cryptexes/App/usr/bin/ld"
+    found: "/usr/bin/ld"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_NM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "nm"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/nm"
+      - "/usr/local/opt/qt/bin/nm"
+      - "/opt/homebrew/bin/nm"
+      - "/opt/homebrew/sbin/nm"
+      - "/usr/local/bin/nm"
+      - "/System/Cryptexes/App/usr/bin/nm"
+    found: "/usr/bin/nm"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJDUMP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "objdump"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/objdump"
+      - "/usr/local/opt/qt/bin/objdump"
+      - "/opt/homebrew/bin/objdump"
+      - "/opt/homebrew/sbin/objdump"
+      - "/usr/local/bin/objdump"
+      - "/System/Cryptexes/App/usr/bin/objdump"
+    found: "/usr/bin/objdump"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJCOPY"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "objcopy"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/objcopy"
+      - "/usr/local/opt/qt/bin/objcopy"
+      - "/opt/homebrew/bin/objcopy"
+      - "/opt/homebrew/sbin/objcopy"
+      - "/usr/local/bin/objcopy"
+      - "/System/Cryptexes/App/usr/bin/objcopy"
+      - "/usr/bin/objcopy"
+      - "/bin/objcopy"
+      - "/usr/sbin/objcopy"
+      - "/sbin/objcopy"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/objcopy"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/objcopy"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/objcopy"
+      - "/pkg/env/global/bin/objcopy"
+      - "/opt/X11/bin/objcopy"
+      - "/Library/Apple/usr/bin/objcopy"
+      - "/opt/miniconda3/bin/objcopy"
+      - "/opt/miniconda3/condabin/objcopy"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/objcopy"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_READELF"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "readelf"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/readelf"
+      - "/usr/local/opt/qt/bin/readelf"
+      - "/opt/homebrew/bin/readelf"
+      - "/opt/homebrew/sbin/readelf"
+      - "/usr/local/bin/readelf"
+      - "/System/Cryptexes/App/usr/bin/readelf"
+      - "/usr/bin/readelf"
+      - "/bin/readelf"
+      - "/usr/sbin/readelf"
+      - "/sbin/readelf"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/readelf"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/readelf"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/readelf"
+      - "/pkg/env/global/bin/readelf"
+      - "/opt/X11/bin/readelf"
+      - "/Library/Apple/usr/bin/readelf"
+      - "/opt/miniconda3/bin/readelf"
+      - "/opt/miniconda3/condabin/readelf"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/readelf"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "dlltool"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/dlltool"
+      - "/usr/local/opt/qt/bin/dlltool"
+      - "/opt/homebrew/bin/dlltool"
+      - "/opt/homebrew/sbin/dlltool"
+      - "/usr/local/bin/dlltool"
+      - "/System/Cryptexes/App/usr/bin/dlltool"
+      - "/usr/bin/dlltool"
+      - "/bin/dlltool"
+      - "/usr/sbin/dlltool"
+      - "/sbin/dlltool"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/dlltool"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/dlltool"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/dlltool"
+      - "/pkg/env/global/bin/dlltool"
+      - "/opt/X11/bin/dlltool"
+      - "/Library/Apple/usr/bin/dlltool"
+      - "/opt/miniconda3/bin/dlltool"
+      - "/opt/miniconda3/condabin/dlltool"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/dlltool"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_ADDR2LINE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "addr2line"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/addr2line"
+      - "/usr/local/opt/qt/bin/addr2line"
+      - "/opt/homebrew/bin/addr2line"
+      - "/opt/homebrew/sbin/addr2line"
+      - "/usr/local/bin/addr2line"
+      - "/System/Cryptexes/App/usr/bin/addr2line"
+      - "/usr/bin/addr2line"
+      - "/bin/addr2line"
+      - "/usr/sbin/addr2line"
+      - "/sbin/addr2line"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/addr2line"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/addr2line"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/addr2line"
+      - "/pkg/env/global/bin/addr2line"
+      - "/opt/X11/bin/addr2line"
+      - "/Library/Apple/usr/bin/addr2line"
+      - "/opt/miniconda3/bin/addr2line"
+      - "/opt/miniconda3/condabin/addr2line"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/addr2line"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake:247 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:206 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_TAPI"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "tapi"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/tapi"
+      - "/usr/local/opt/qt/bin/tapi"
+      - "/opt/homebrew/bin/tapi"
+      - "/opt/homebrew/sbin/tapi"
+      - "/usr/local/bin/tapi"
+      - "/System/Cryptexes/App/usr/bin/tapi"
+      - "/usr/bin/tapi"
+      - "/bin/tapi"
+      - "/usr/sbin/tapi"
+      - "/sbin/tapi"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/tapi"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/tapi"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/tapi"
+      - "/pkg/env/global/bin/tapi"
+      - "/opt/X11/bin/tapi"
+      - "/Library/Apple/usr/bin/tapi"
+      - "/opt/miniconda3/bin/tapi"
+      - "/opt/miniconda3/condabin/tapi"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/tapi"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_AR"
+    description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gcc-ar-15.2"
+      - "gcc-ar-15"
+      - "gcc-ar15"
+      - "gcc-ar"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/gcc-ar-15.2"
+      - "/usr/local/opt/qt/bin/gcc-ar-15.2"
+      - "/opt/homebrew/bin/gcc-ar-15.2"
+      - "/opt/homebrew/sbin/gcc-ar-15.2"
+      - "/usr/local/bin/gcc-ar-15.2"
+      - "/System/Cryptexes/App/usr/bin/gcc-ar-15.2"
+      - "/usr/bin/gcc-ar-15.2"
+      - "/bin/gcc-ar-15.2"
+      - "/usr/sbin/gcc-ar-15.2"
+      - "/sbin/gcc-ar-15.2"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gcc-ar-15.2"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gcc-ar-15.2"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gcc-ar-15.2"
+      - "/pkg/env/global/bin/gcc-ar-15.2"
+      - "/opt/X11/bin/gcc-ar-15.2"
+      - "/Library/Apple/usr/bin/gcc-ar-15.2"
+      - "/opt/miniconda3/bin/gcc-ar-15.2"
+      - "/opt/miniconda3/condabin/gcc-ar-15.2"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gcc-ar-15.2"
+      - "/Applications/mesasdk/bin/gcc-ar-15"
+      - "/usr/local/opt/qt/bin/gcc-ar-15"
+      - "/opt/homebrew/bin/gcc-ar-15"
+      - "/opt/homebrew/sbin/gcc-ar-15"
+      - "/usr/local/bin/gcc-ar-15"
+      - "/System/Cryptexes/App/usr/bin/gcc-ar-15"
+      - "/usr/bin/gcc-ar-15"
+      - "/bin/gcc-ar-15"
+      - "/usr/sbin/gcc-ar-15"
+      - "/sbin/gcc-ar-15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gcc-ar-15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gcc-ar-15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gcc-ar-15"
+      - "/pkg/env/global/bin/gcc-ar-15"
+      - "/opt/X11/bin/gcc-ar-15"
+      - "/Library/Apple/usr/bin/gcc-ar-15"
+      - "/opt/miniconda3/bin/gcc-ar-15"
+      - "/opt/miniconda3/condabin/gcc-ar-15"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gcc-ar-15"
+      - "/Applications/mesasdk/bin/gcc-ar15"
+      - "/usr/local/opt/qt/bin/gcc-ar15"
+      - "/opt/homebrew/bin/gcc-ar15"
+      - "/opt/homebrew/sbin/gcc-ar15"
+      - "/usr/local/bin/gcc-ar15"
+      - "/System/Cryptexes/App/usr/bin/gcc-ar15"
+      - "/usr/bin/gcc-ar15"
+      - "/bin/gcc-ar15"
+      - "/usr/sbin/gcc-ar15"
+      - "/sbin/gcc-ar15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gcc-ar15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gcc-ar15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gcc-ar15"
+      - "/pkg/env/global/bin/gcc-ar15"
+      - "/opt/X11/bin/gcc-ar15"
+      - "/Library/Apple/usr/bin/gcc-ar15"
+      - "/opt/miniconda3/bin/gcc-ar15"
+      - "/opt/miniconda3/condabin/gcc-ar15"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gcc-ar15"
+    found: "/Applications/mesasdk/bin/gcc-ar"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:30 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_RANLIB"
+    description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gcc-ranlib-15.2"
+      - "gcc-ranlib-15"
+      - "gcc-ranlib15"
+      - "gcc-ranlib"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/gcc-ranlib-15.2"
+      - "/usr/local/opt/qt/bin/gcc-ranlib-15.2"
+      - "/opt/homebrew/bin/gcc-ranlib-15.2"
+      - "/opt/homebrew/sbin/gcc-ranlib-15.2"
+      - "/usr/local/bin/gcc-ranlib-15.2"
+      - "/System/Cryptexes/App/usr/bin/gcc-ranlib-15.2"
+      - "/usr/bin/gcc-ranlib-15.2"
+      - "/bin/gcc-ranlib-15.2"
+      - "/usr/sbin/gcc-ranlib-15.2"
+      - "/sbin/gcc-ranlib-15.2"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gcc-ranlib-15.2"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gcc-ranlib-15.2"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gcc-ranlib-15.2"
+      - "/pkg/env/global/bin/gcc-ranlib-15.2"
+      - "/opt/X11/bin/gcc-ranlib-15.2"
+      - "/Library/Apple/usr/bin/gcc-ranlib-15.2"
+      - "/opt/miniconda3/bin/gcc-ranlib-15.2"
+      - "/opt/miniconda3/condabin/gcc-ranlib-15.2"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gcc-ranlib-15.2"
+      - "/Applications/mesasdk/bin/gcc-ranlib-15"
+      - "/usr/local/opt/qt/bin/gcc-ranlib-15"
+      - "/opt/homebrew/bin/gcc-ranlib-15"
+      - "/opt/homebrew/sbin/gcc-ranlib-15"
+      - "/usr/local/bin/gcc-ranlib-15"
+      - "/System/Cryptexes/App/usr/bin/gcc-ranlib-15"
+      - "/usr/bin/gcc-ranlib-15"
+      - "/bin/gcc-ranlib-15"
+      - "/usr/sbin/gcc-ranlib-15"
+      - "/sbin/gcc-ranlib-15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gcc-ranlib-15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gcc-ranlib-15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gcc-ranlib-15"
+      - "/pkg/env/global/bin/gcc-ranlib-15"
+      - "/opt/X11/bin/gcc-ranlib-15"
+      - "/Library/Apple/usr/bin/gcc-ranlib-15"
+      - "/opt/miniconda3/bin/gcc-ranlib-15"
+      - "/opt/miniconda3/condabin/gcc-ranlib-15"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gcc-ranlib-15"
+      - "/Applications/mesasdk/bin/gcc-ranlib15"
+      - "/usr/local/opt/qt/bin/gcc-ranlib15"
+      - "/opt/homebrew/bin/gcc-ranlib15"
+      - "/opt/homebrew/sbin/gcc-ranlib15"
+      - "/usr/local/bin/gcc-ranlib15"
+      - "/System/Cryptexes/App/usr/bin/gcc-ranlib15"
+      - "/usr/bin/gcc-ranlib15"
+      - "/bin/gcc-ranlib15"
+      - "/usr/sbin/gcc-ranlib15"
+      - "/sbin/gcc-ranlib15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/gcc-ranlib15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/gcc-ranlib15"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/gcc-ranlib15"
+      - "/pkg/env/global/bin/gcc-ranlib15"
+      - "/opt/X11/bin/gcc-ranlib15"
+      - "/Library/Apple/usr/bin/gcc-ranlib15"
+      - "/opt/miniconda3/bin/gcc-ranlib15"
+      - "/opt/miniconda3/condabin/gcc-ranlib15"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/gcc-ranlib15"
+    found: "/Applications/mesasdk/bin/gcc-ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/Platform/Darwin.cmake:66 (find_program)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeSystemSpecificInformation.cmake:32 (include)"
+      - "CMakeLists.txt:3 (project)"
+    mode: "program"
+    variable: "CMAKE_INSTALL_NAME_TOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "FIRST"
+      SearchAppBundle: "FIRST"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "install_name_tool"
+    candidate_directories:
+      - "/Applications/mesasdk/bin/"
+      - "/usr/local/opt/qt/bin/"
+      - "/opt/homebrew/bin/"
+      - "/opt/homebrew/sbin/"
+      - "/usr/local/bin/"
+      - "/System/Cryptexes/App/usr/bin/"
+      - "/usr/bin/"
+      - "/bin/"
+      - "/usr/sbin/"
+      - "/sbin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin/"
+      - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin/"
+      - "/pkg/env/global/bin/"
+      - "/opt/X11/bin/"
+      - "/Library/Apple/usr/bin/"
+      - "/opt/miniconda3/bin/"
+      - "/opt/miniconda3/condabin/"
+      - "/Users/shalinikv/Software/mesa-26.04.1/scripts/"
+    searched_directories:
+      - "/Applications/mesasdk/bin/install_name_tool"
+      - "/usr/local/opt/qt/bin/install_name_tool"
+      - "/opt/homebrew/bin/install_name_tool"
+      - "/opt/homebrew/sbin/install_name_tool"
+      - "/usr/local/bin/install_name_tool"
+      - "/System/Cryptexes/App/usr/bin/install_name_tool"
+    found: "/usr/bin/install_name_tool"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/CMakeScratch/TryCompile-mvu0GX"
+      binary: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/CMakeScratch/TryCompile-mvu0GX"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: ""
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: '/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/CMakeScratch/TryCompile-mvu0GX'
+        
+        Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_6a4a4/fast
+        /Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/cmTC_6a4a4.dir/build.make CMakeFiles/cmTC_6a4a4.dir/build
+        Building CXX object CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o
+        /Applications/mesasdk/bin/c++   -arch arm64   -v -Wl,-v -o CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        Using built-in specs.
+        COLLECT_GCC=/Applications/mesasdk/bin/c++.exec
+        Target: aarch64-apple-darwin25
+        Configured with: /opt/sdk2-tmp/build/gcc/configure CC=clang CXX=clang++ LDFLAGS=-Wl,-headerpad_max_install_names --build=aarch64-apple-darwin25 --host=aarch64-apple-darwin25 --target=aarch64-apple-darwin25 --prefix=/opt/sdk2-tmp/mesasdk --with-gmp=/opt/sdk2-tmp/mesasdk --with-mpfr=/opt/sdk2-tmp/mesasdk --with-mpc=/opt/sdk2-tmp/mesasdk --enable-languages=c,c++,fortran --disable-multilib --disable-nls --disable-libsanitizer --with-system-zlib --with-sysroot=/opt/sdk2-tmp/mesasdk/sysroot
+        Thread model: posix
+        Supported LTO compression algorithms: zlib
+        gcc version 15.2.0 (GCC) 
+        COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mmacosx-version-min=28.0.0' '-asm_macosx_version_min=28.0' '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_6a4a4.dir/'
+         /Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/cc1plus -quiet -v -iprefix /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/ -isysroot /Applications/mesasdk/bin/../sysroot -D__DYNAMIC__ -isystem /Applications/mesasdk/include /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp -fPIC -quiet -dumpdir CMakeFiles/cmTC_6a4a4.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mmacosx-version-min=28.0.0 -mcpu=apple-m1 -mlittle-endian -mabi=lp64 -version -o /var/folders/xg/p3cp0zj15yq0wzmkw0p3dt1m0000gn/T//cceaZEFQ.s
+        GNU C++17 (GCC) version 15.2.0 (aarch64-apple-darwin25)
+        	compiled by GNU C version 15.2.0, GMP version 6.3.0, MPFR version 4.2.2, MPC version 1.3.1, isl version none
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../aarch64-apple-darwin25/include"
+        ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0"
+        ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/aarch64-apple-darwin25"
+        ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/backward"
+        ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/include"
+        ignoring nonexistent directory "/Applications/mesasdk/bin/../sysroot/usr/local/include"
+        ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed"
+        ignoring nonexistent directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../aarch64-apple-darwin25/include"
+        ignoring nonexistent directory "/Applications/mesasdk/bin/../sysroot/System/Library/Frameworks"
+        ignoring nonexistent directory "/Applications/mesasdk/bin/../sysroot/Library/Frameworks"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /Applications/mesasdk/include
+         /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0
+         /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/aarch64-apple-darwin25
+         /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/backward
+         /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include
+         /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed
+         /Applications/mesasdk/bin/../sysroot/usr/include
+        End of search list.
+        Compiler executable checksum: c96974803f87b893d7ed7a3c932e99b4
+        COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mmacosx-version-min=28.0.0'  '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_6a4a4.dir/'
+         as -arch arm64 -v -mmacosx-version-min=28.0 -o CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o /var/folders/xg/p3cp0zj15yq0wzmkw0p3dt1m0000gn/T//cceaZEFQ.s
+        Apple clang version 21.0.0 (clang-2100.3.34.2)
+        Target: arm64-apple-darwin27.0.0
+        Thread model: posix
+        InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+         "/Library/Developer/CommandLineTools/usr/bin/clang" -cc1as -triple arm64-apple-macosx28.0.0 -target-sdk-version=27.0 -filetype obj -main-file-name cceaZEFQ.s -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs "-fdebug-compilation-dir=/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/CMakeScratch/TryCompile-mvu0GX" -dwarf-debug-producer "Apple clang version 21.0.0 (clang-2100.3.34.2)" -dwarf-version=5 -mrelocation-model pic -o CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o /var/folders/xg/p3cp0zj15yq0wzmkw0p3dt1m0000gn/T//cceaZEFQ.s
+        COMPILER_PATH=/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../libexec/gcc/
+        LIBRARY_PATH=/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../lib/gcc/:/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../
+        COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mmacosx-version-min=28.0.0'  '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.'
+        Linking CXX executable cmTC_6a4a4
+        /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6a4a4.dir/link.txt --verbose=1
+        Using built-in specs.
+        COLLECT_GCC=/Applications/mesasdk/bin/c++.exec
+        COLLECT_LTO_WRAPPER=/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/lto-wrapper
+        Target: aarch64-apple-darwin25
+        Configured with: /opt/sdk2-tmp/build/gcc/configure CC=clang CXX=clang++ LDFLAGS=-Wl,-headerpad_max_install_names --build=aarch64-apple-darwin25 --host=aarch64-apple-darwin25 --target=aarch64-apple-darwin25 --prefix=/opt/sdk2-tmp/mesasdk --with-gmp=/opt/sdk2-tmp/mesasdk --with-mpfr=/opt/sdk2-tmp/mesasdk --with-mpc=/opt/sdk2-tmp/mesasdk --enable-languages=c,c++,fortran --disable-multilib --disable-nls --disable-libsanitizer --with-system-zlib --with-sysroot=/opt/sdk2-tmp/mesasdk/sysroot
+        Thread model: posix
+        Supported LTO compression algorithms: zlib
+        gcc version 15.2.0 (GCC) 
+        COMPILER_PATH=/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../libexec/gcc/
+        LIBRARY_PATH=/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../lib/gcc/:/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../
+        COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'cmTC_6a4a4' '-mmacosx-version-min=28.0.0' '-asm_macosx_version_min=28.0' '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'cmTC_6a4a4.'
+         /Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/collect2 -demangle -syslibroot /Applications/mesasdk/bin/../sysroot/ -dynamic -arch arm64 -macos_version_min 28.0.0 -o cmTC_6a4a4 -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0 -L/Applications/mesasdk/bin/../lib/gcc -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../.. -lemutls_w -lheapt_w -rpath /Applications/mesasdk -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lgcc -lSystem -no_compact_unwind -rpath @loader_path -rpath /Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0 -rpath /Applications/mesasdk/lib/gcc -rpath /Applications/mesasdk/lib
+        collect2 version 15.2.0
+        /usr/bin/ld -demangle -syslibroot /Applications/mesasdk/bin/../sysroot/ -dynamic -arch arm64 -macos_version_min 28.0.0 -o cmTC_6a4a4 -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0 -L/Applications/mesasdk/bin/../lib/gcc -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../.. -lemutls_w -lheapt_w -rpath /Applications/mesasdk -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lgcc -lSystem -no_compact_unwind -rpath @loader_path -rpath /Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0 -rpath /Applications/mesasdk/lib/gcc -rpath /Applications/mesasdk/lib
+        @(#)PROGRAM:ld PROJECT:ld-27037.1
+        BUILD 21:17:51 Aug 25 2026
+        configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em armv8m.main armv8.1m.main
+        LTO support using: LLVM version 21.0.0 (static support for 30, runtime is 30)
+        TAPI support using: Apple TAPI version 21.0.0 (tapi-2100.3.8.1)
+        Library search paths:
+        	/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0
+        	/Applications/mesasdk/lib/gcc
+        	/Applications/mesasdk/lib
+        	/Applications/mesasdk/bin/../sysroot/usr/lib
+        	/Applications/mesasdk/bin/../sysroot/usr/lib/swift
+        Framework search paths:
+        /Applications/mesasdk/bin/c++  -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names  -v -Wl,-v CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_6a4a4
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:160 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Effective list of requested architectures (possibly empty)  : ""
+      Effective list of architectures found in the ABI info binary: "arm64"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/Applications/mesasdk/include]
+          add: [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0]
+          add: [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/aarch64-apple-darwin25]
+          add: [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/backward]
+          add: [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include]
+          add: [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed]
+          add: [/Applications/mesasdk/bin/../sysroot/usr/include]
+        end of search list found
+        collapse include dir [/Applications/mesasdk/include] ==> [/Applications/mesasdk/include]
+        collapse include dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0] ==> [/Applications/mesasdk/include/c++/15.2.0]
+        collapse include dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/aarch64-apple-darwin25] ==> [/Applications/mesasdk/include/c++/15.2.0/aarch64-apple-darwin25]
+        collapse include dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/backward] ==> [/Applications/mesasdk/include/c++/15.2.0/backward]
+        collapse include dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include] ==> [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0/include]
+        collapse include dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed] ==> [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed]
+        collapse include dir [/Applications/mesasdk/bin/../sysroot/usr/include] ==> [/Applications/mesasdk/sysroot/usr/include]
+        implicit include dirs: [/Applications/mesasdk/include;/Applications/mesasdk/include/c++/15.2.0;/Applications/mesasdk/include/c++/15.2.0/aarch64-apple-darwin25;/Applications/mesasdk/include/c++/15.2.0/backward;/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0/include;/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed;/Applications/mesasdk/sysroot/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: '/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/CMakeScratch/TryCompile-mvu0GX']
+        ignore line: []
+        ignore line: [Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_6a4a4/fast]
+        ignore line: [/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/cmTC_6a4a4.dir/build.make CMakeFiles/cmTC_6a4a4.dir/build]
+        ignore line: [Building CXX object CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/Applications/mesasdk/bin/c++   -arch arm64   -v -Wl -v -o CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/Applications/mesasdk/bin/c++.exec]
+        ignore line: [Target: aarch64-apple-darwin25]
+        ignore line: [Configured with: /opt/sdk2-tmp/build/gcc/configure CC=clang CXX=clang++ LDFLAGS=-Wl -headerpad_max_install_names --build=aarch64-apple-darwin25 --host=aarch64-apple-darwin25 --target=aarch64-apple-darwin25 --prefix=/opt/sdk2-tmp/mesasdk --with-gmp=/opt/sdk2-tmp/mesasdk --with-mpfr=/opt/sdk2-tmp/mesasdk --with-mpc=/opt/sdk2-tmp/mesasdk --enable-languages=c c++ fortran --disable-multilib --disable-nls --disable-libsanitizer --with-system-zlib --with-sysroot=/opt/sdk2-tmp/mesasdk/sysroot]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib]
+        ignore line: [gcc version 15.2.0 (GCC) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mmacosx-version-min=28.0.0' '-asm_macosx_version_min=28.0' '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_6a4a4.dir/']
+        ignore line: [ /Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/cc1plus -quiet -v -iprefix /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/ -isysroot /Applications/mesasdk/bin/../sysroot -D__DYNAMIC__ -isystem /Applications/mesasdk/include /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp -fPIC -quiet -dumpdir CMakeFiles/cmTC_6a4a4.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mmacosx-version-min=28.0.0 -mcpu=apple-m1 -mlittle-endian -mabi=lp64 -version -o /var/folders/xg/p3cp0zj15yq0wzmkw0p3dt1m0000gn/T//cceaZEFQ.s]
+        ignore line: [GNU C++17 (GCC) version 15.2.0 (aarch64-apple-darwin25)]
+        ignore line: [	compiled by GNU C version 15.2.0  GMP version 6.3.0  MPFR version 4.2.2  MPC version 1.3.1  isl version none]
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring nonexistent directory "/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../aarch64-apple-darwin25/include"]
+        ignore line: [ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0"]
+        ignore line: [ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/aarch64-apple-darwin25"]
+        ignore line: [ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/backward"]
+        ignore line: [ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/include"]
+        ignore line: [ignoring nonexistent directory "/Applications/mesasdk/bin/../sysroot/usr/local/include"]
+        ignore line: [ignoring duplicate directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed"]
+        ignore line: [ignoring nonexistent directory "/Applications/mesasdk/bin/../lib/gcc/../../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../aarch64-apple-darwin25/include"]
+        ignore line: [ignoring nonexistent directory "/Applications/mesasdk/bin/../sysroot/System/Library/Frameworks"]
+        ignore line: [ignoring nonexistent directory "/Applications/mesasdk/bin/../sysroot/Library/Frameworks"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /Applications/mesasdk/include]
+        ignore line: [ /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0]
+        ignore line: [ /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/aarch64-apple-darwin25]
+        ignore line: [ /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../../include/c++/15.2.0/backward]
+        ignore line: [ /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include]
+        ignore line: [ /Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/include-fixed]
+        ignore line: [ /Applications/mesasdk/bin/../sysroot/usr/include]
+        ignore line: [End of search list.]
+        ignore line: [Compiler executable checksum: c96974803f87b893d7ed7a3c932e99b4]
+        ignore line: [COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mmacosx-version-min=28.0.0'  '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_6a4a4.dir/']
+        ignore line: [ as -arch arm64 -v -mmacosx-version-min=28.0 -o CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o /var/folders/xg/p3cp0zj15yq0wzmkw0p3dt1m0000gn/T//cceaZEFQ.s]
+        ignore line: [Apple clang version 21.0.0 (clang-2100.3.34.2)]
+        ignore line: [Target: arm64-apple-darwin27.0.0]
+        ignore line: [Thread model: posix]
+        ignore line: [InstalledDir: /Library/Developer/CommandLineTools/usr/bin]
+        ignore line: [ "/Library/Developer/CommandLineTools/usr/bin/clang" -cc1as -triple arm64-apple-macosx28.0.0 -target-sdk-version=27.0 -filetype obj -main-file-name cceaZEFQ.s -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs "-fdebug-compilation-dir=/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/CMakeScratch/TryCompile-mvu0GX" -dwarf-debug-producer "Apple clang version 21.0.0 (clang-2100.3.34.2)" -dwarf-version=5 -mrelocation-model pic -o CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o /var/folders/xg/p3cp0zj15yq0wzmkw0p3dt1m0000gn/T//cceaZEFQ.s]
+        ignore line: [COMPILER_PATH=/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../libexec/gcc/]
+        ignore line: [LIBRARY_PATH=/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../lib/gcc/:/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../]
+        ignore line: [COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mmacosx-version-min=28.0.0'  '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [Linking CXX executable cmTC_6a4a4]
+        ignore line: [/opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/cmTC_6a4a4.dir/link.txt --verbose=1]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/Applications/mesasdk/bin/c++.exec]
+        ignore line: [COLLECT_LTO_WRAPPER=/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/lto-wrapper]
+        ignore line: [Target: aarch64-apple-darwin25]
+        ignore line: [Configured with: /opt/sdk2-tmp/build/gcc/configure CC=clang CXX=clang++ LDFLAGS=-Wl -headerpad_max_install_names --build=aarch64-apple-darwin25 --host=aarch64-apple-darwin25 --target=aarch64-apple-darwin25 --prefix=/opt/sdk2-tmp/mesasdk --with-gmp=/opt/sdk2-tmp/mesasdk --with-mpfr=/opt/sdk2-tmp/mesasdk --with-mpc=/opt/sdk2-tmp/mesasdk --enable-languages=c c++ fortran --disable-multilib --disable-nls --disable-libsanitizer --with-system-zlib --with-sysroot=/opt/sdk2-tmp/mesasdk/sysroot]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib]
+        ignore line: [gcc version 15.2.0 (GCC) ]
+        ignore line: [COMPILER_PATH=/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../libexec/gcc/]
+        ignore line: [LIBRARY_PATH=/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/:/Applications/mesasdk/bin/../lib/gcc/:/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../../]
+        ignore line: [COLLECT_GCC_OPTIONS='-isystem' '/Applications/mesasdk/include' '-v' '-o' 'cmTC_6a4a4' '-mmacosx-version-min=28.0.0' '-asm_macosx_version_min=28.0' '-nodefaultexport' '-mcpu=apple-m1' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'cmTC_6a4a4.']
+        link line: [ /Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/collect2 -demangle -syslibroot /Applications/mesasdk/bin/../sysroot/ -dynamic -arch arm64 -macos_version_min 28.0.0 -o cmTC_6a4a4 -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0 -L/Applications/mesasdk/bin/../lib/gcc -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../.. -lemutls_w -lheapt_w -rpath /Applications/mesasdk -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lgcc -lSystem -no_compact_unwind -rpath @loader_path -rpath /Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0 -rpath /Applications/mesasdk/lib/gcc -rpath /Applications/mesasdk/lib]
+          arg [/Applications/mesasdk/bin/../libexec/gcc/aarch64-apple-darwin25/15.2.0/collect2] ==> ignore
+          arg [-demangle] ==> ignore
+          arg [-syslibroot] ==> ignore
+          arg [/Applications/mesasdk/bin/../sysroot/] ==> ignore
+          arg [-dynamic] ==> ignore
+          arg [-arch] ==> ignore
+          arg [arm64] ==> ignore
+          arg [-macos_version_min] ==> ignore
+          arg [28.0.0] ==> ignore
+          arg [-o] ==> ignore
+          arg [cmTC_6a4a4] ==> ignore
+          arg [-L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0] ==> dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0]
+          arg [-L/Applications/mesasdk/bin/../lib/gcc] ==> dir [/Applications/mesasdk/bin/../lib/gcc]
+          arg [-L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../..] ==> dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../..]
+          arg [-lemutls_w] ==> lib [emutls_w]
+          arg [-lheapt_w] ==> lib [heapt_w]
+          arg [-rpath] ==> ignore
+          arg [/Applications/mesasdk] ==> ignore
+          arg [-search_paths_first] ==> ignore
+          arg [-headerpad_max_install_names] ==> ignore
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [-lstdc++] ==> lib [stdc++]
+          arg [-lgcc] ==> lib [gcc]
+          arg [-lSystem] ==> lib [System]
+          arg [-no_compact_unwind] ==> ignore
+          arg [-rpath] ==> ignore
+          arg [@loader_path] ==> ignore
+          arg [-rpath] ==> ignore
+          arg [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0] ==> ignore
+          arg [-rpath] ==> ignore
+          arg [/Applications/mesasdk/lib/gcc] ==> ignore
+          arg [-rpath] ==> ignore
+          arg [/Applications/mesasdk/lib] ==> ignore
+        ignore line: [collect2 version 15.2.0]
+        link line: [/usr/bin/ld -demangle -syslibroot /Applications/mesasdk/bin/../sysroot/ -dynamic -arch arm64 -macos_version_min 28.0.0 -o cmTC_6a4a4 -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0 -L/Applications/mesasdk/bin/../lib/gcc -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../.. -lemutls_w -lheapt_w -rpath /Applications/mesasdk -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lgcc -lSystem -no_compact_unwind -rpath @loader_path -rpath /Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0 -rpath /Applications/mesasdk/lib/gcc -rpath /Applications/mesasdk/lib] ==> linker [/usr/bin/ld]
+        ignore line: [/usr/bin/ld -demangle -syslibroot /Applications/mesasdk/bin/../sysroot/ -dynamic -arch arm64 -macos_version_min 28.0.0 -o cmTC_6a4a4 -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0 -L/Applications/mesasdk/bin/../lib/gcc -L/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../.. -lemutls_w -lheapt_w -rpath /Applications/mesasdk -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_6a4a4.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lgcc -lSystem -no_compact_unwind -rpath @loader_path -rpath /Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0 -rpath /Applications/mesasdk/lib/gcc -rpath /Applications/mesasdk/lib]
+        linker tool for 'CXX': /usr/bin/ld 
+        Library search paths: [;/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0;/Applications/mesasdk/lib/gcc;/Applications/mesasdk/lib;/Applications/mesasdk/bin/../sysroot/usr/lib;/Applications/mesasdk/bin/../sysroot/usr/lib/swift]
+        remove lib [System]
+        collapse library dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0] ==> [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0]
+        collapse library dir [/Applications/mesasdk/bin/../lib/gcc] ==> [/Applications/mesasdk/lib/gcc]
+        collapse library dir [/Applications/mesasdk/bin/../lib/gcc/aarch64-apple-darwin25/15.2.0/../../..] ==> [/Applications/mesasdk/lib]
+        collapse library dir [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0] ==> [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0]
+        collapse library dir [/Applications/mesasdk/lib/gcc] ==> [/Applications/mesasdk/lib/gcc]
+        collapse library dir [/Applications/mesasdk/lib] ==> [/Applications/mesasdk/lib]
+        collapse library dir [/Applications/mesasdk/bin/../sysroot/usr/lib] ==> [/Applications/mesasdk/sysroot/usr/lib]
+        collapse library dir [/Applications/mesasdk/bin/../sysroot/usr/lib/swift] ==> [/Applications/mesasdk/sysroot/usr/lib/swift]
+        implicit libs: [emutls_w;heapt_w;stdc++;gcc]
+        implicit objs: []
+        implicit dirs: [/Applications/mesasdk/lib/gcc/aarch64-apple-darwin25/15.2.0;/Applications/mesasdk/lib/gcc;/Applications/mesasdk/lib;/Applications/mesasdk/sysroot/usr/lib;/Applications/mesasdk/sysroot/usr/lib/swift]
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/homebrew/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Running the CXX compiler's linker: "/usr/bin/ld" "-v"
+      @(#)PROGRAM:ld PROJECT:ld-27037.1
+      BUILD 21:17:51 Aug 25 2026
+      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em armv8m.main armv8.1m.main
+      LTO support using: LLVM version 21.0.0 (static support for 30, runtime is 30)
+      TAPI support using: Apple TAPI version 21.0.0 (tapi-2100.3.8.1)
+  -
+    kind: "find_package-v1"
+    backtrace:
+      - "Model/CMakeLists.txt:12 (find_package)"
+    name: "Eigen3"
+    configs:
+      -
+        filename: "Eigen3.cps"
+        kind: "cps"
+      -
+        filename: "eigen3.cps"
+        kind: "cps"
+      -
+        filename: "Eigen3Config.cmake"
+        kind: "cmake"
+      -
+        filename: "eigen3-config.cmake"
+        kind: "cmake"
+    version_request:
+      exact: false
+    settings:
+      required: "required_explicit"
+      quiet: false
+      global: false
+      policy_scope: true
+      bypass_provider: false
+      names:
+        - "Eigen3"
+      path_suffixes:
+        - ""
+      paths:
+        CMAKE_FIND_USE_CMAKE_PATH: true
+        CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+        CMAKE_FIND_USE_INSTALL_PREFIX: true
+        CMAKE_FIND_USE_PACKAGE_ROOT_PATH: true
+        CMAKE_FIND_USE_CMAKE_PACKAGE_REGISTRY: true
+        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY: true
+        CMAKE_FIND_ROOT_PATH_MODE: "BOTH"
+    candidates:
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/lib64/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/lib64/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/lib/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/lib/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/share/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Users/shalinikv/Documents/Carnegie Mellon University/courses/Computational Methods/HACKATHON2026/build/CMakeFiles/pkgRedirects/share/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/lib64/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/lib64/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/lib/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/lib/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/share/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/Applications/mesasdk/share/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/lib64/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/lib64/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/lib/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/lib/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/share/cps/Eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/share/cps/eigen3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/share/eigen3/Eigen3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/opt/homebrew/share/eigen3/eigen3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+    found:
+      path: "/opt/homebrew/share/eigen3/cmake/Eigen3Config.cmake"
+      mode: "config"
+      version: "5.0.1"
+    search_context:
+      ENV{PATH}:
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/homebrew/sbin"
+        - "/usr/local/bin"
+        - "/System/Cryptexes/App/usr/bin"
+        - "/usr/bin"
+        - "/bin"
+        - "/usr/sbin"
+        - "/sbin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"
+        - "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin"
+        - "/pkg/env/global/bin"
+        - "/opt/X11/bin"
+        - "/Library/Apple/usr/bin"
+        - "/opt/homebrew/bin"
+        - "/opt/miniconda3/bin"
+        - "/opt/miniconda3/condabin"
+        - "/Applications/mesasdk/bin"
+        - "/usr/local/opt/qt/bin"
+        - "/opt/homebrew/sbin"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+        - "/Users/shalinikv/Software/mesa-26.04.1/scripts"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr"
+        - "/opt/homebrew"
+        - "/Applications/mesasdk/bin/../sysroot/usr"
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/opt/homebrew"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+        - "/opt/miniconda3"
+        - "/sw"
+        - "/opt/local"
+      CMAKE_SYSTEM_FRAMEWORK_PATH:
+        - "~/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Network/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Developer/CommandLineTools/Library/Frameworks"
+        - "/Library/Frameworks"
+        - "/Network/Library/Frameworks"
+        - "/System/Library/Frameworks"
+...
