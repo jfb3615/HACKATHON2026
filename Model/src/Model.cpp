@@ -19,12 +19,7 @@ Eigen::Vector3d mod(Eigen::Vector3d vec, double n) {
     return vec;
 }
 
-Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, N{N}, rho{N/(L*L*L)},
-                                                                       x(N), v(N), a(N),
-                                                                       T(0), U(0), E(0), V(0),
-                                                                       Us(N, Eigen::VectorXd::Zero(N)),
-                                                                       Vs(N, Eigen::VectorXd::Zero(N)),
-                                                                       engine(seed) {
+Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}, N{N}, rho{N/(L*L*L)}, x(N), v(N), a(N), engine(seed) {
     // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
     std::gamma_distribution<double> gamma(1.5, kB*initial_temp);
 
