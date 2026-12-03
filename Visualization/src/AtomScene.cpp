@@ -15,6 +15,8 @@
 #include <Inventor/nodes/SoCube.h>
 #include <Inventor/nodes/SoLightModel.h>
 #include <Inventor/nodes/SoDrawStyle.h>
+#include <Eigen/Dense>
+#include <vector>
 
 namespace {   // file-local
 constexpr double TARGET_FPS     = 60.0;               // display rate
@@ -91,6 +93,13 @@ SoSeparator* AtomScene::getSceneGraph() { return _root; }
 void AtomScene::update()
 {
     // move each atom to the model's current position.
+    const auto x = _model->getX();
+
+    for(size_t i = 0; i < x.size(); ++i)
+    {
+        const auto& p = x[i];
+        _translations[i]->translation.setValue(p.x(), p.y(), p.z());
+    }
 
 }
 
