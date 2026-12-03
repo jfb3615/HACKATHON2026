@@ -1,10 +1,18 @@
 #include "../../Model/Model/Model.h"
-#include "../MD/MolecularDynamo.h"
+#include "../MD/MD/MolecularDynamo.h"
 
 #include <iomanip>
 #include <iostream>
 #include <vector>
 
+
+MolecularDynamo::MolecularDynamo(Model &model, double T)
+    :model(model), targetT(T){
+}
+
+bool MolecularDynamo::step(double deltaT){
+    return true;
+}
 
 ///Model is the input for the model
 /// h is the time step desired

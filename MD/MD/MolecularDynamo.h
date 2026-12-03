@@ -2,7 +2,7 @@
 #define MD_h 1
 class Model;
 class MolecularDynamo {
-  
+  public:
   // Constructs the MolecularDynamo for a physicals system
   // at a specified energy E  
   MolecularDynamo(Model& physicalSystem, double T);
@@ -11,6 +11,8 @@ class MolecularDynamo {
   bool step(double deltaT);
 
  private:
+  Model& model;
+  double targetT;
 
     // change the energy:
   void updateEnergy();
