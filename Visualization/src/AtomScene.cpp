@@ -19,7 +19,7 @@
 #include <vector>
 
 namespace {   // file-local
-constexpr double TARGET_FPS     = 60.0;               // display rate
+constexpr double TARGET_FPS     = 30.0;               // display rate
 constexpr double FRAME_INTERVAL = 1.0 / TARGET_FPS;   // sec
 constexpr double ATOM_RADIUS    = 0.5;                // sigma (LJ units)
 }
