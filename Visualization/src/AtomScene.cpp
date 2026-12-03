@@ -20,7 +20,8 @@ namespace Visualization {
 
 AtomScene::AtomScene()
     : _root(new SoSeparator), _atoms(new SoSeparator),
-      _boxCentre(new SoTranslation), _box(new SoCube), _sphere(new SoSphere)
+      _boxCentre(new SoTranslation), _box(new SoCube), _sphere(new SoSphere),
+      _timer(&AtomScene::onFrame, this)
 {
     _root->ref();
     _sphere->ref();
@@ -55,6 +56,7 @@ AtomScene::AtomScene()
 
 AtomScene::~AtomScene()
 {
+    stop();             // no more callbacks into a half-destroyed scene
     _sphere->unref();
     _root->unref();     // deletes the whole graph below it
 }
@@ -94,6 +96,30 @@ void AtomScene::show(const std::vector<Eigen::Vector3d>& positions, double boxLe
 
     // move each atom to its new position.
 
+
+
+}
+
+void AtomScene::animate(PositionSource source, double boxLength, double interval)
+{
+    _source  = std::move(source);
+    _sourceL = boxLength;
+    show(_source(), _sourceL);          // first frame now, before the camera is set
+
+    _timer.setInterval(interval);
+    _timer.schedule();
+}
+
+void AtomScene::stop()
+{
+    if (_timer.isScheduled()) _timer.unschedule();
+    // Unschedule the next iteration
+}
+
+void AtomScene::onFrame(void* self, SoSensor*)
+{
+    auto* scene = static_cast<AtomScene*>(self);
+    if (scene->_source) scene->show(scene->_source(), scene->_sourceL);
 }
 
 } // namespace Visualization
