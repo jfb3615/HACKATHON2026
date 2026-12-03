@@ -14,15 +14,14 @@
 #include <iostream> 
 int main (int argc, char * * argv) {
 
-    Model model(100.0, 1000, 0.5);
+    double boxSize = 200.0;
 
-    Correlator corr(model);
-    // corr.addModel(model);
-    // corr.addModel(model);
-    // corr.addModel(model);
-    // corr.addModel(model);
-    // corr.addModel(model);
-    // corr.addModel(model);
+    Model model(boxSize, 2000, 0.5);
+
+    // Correlator corr(model);
+    Correlator corr(boxSize, 100);
+    corr.addModel(model);
+    corr.addModel(model);
 
     Hist1D g = corr.getPairCorrelation();
     PlotHist1D plotHistogram{g};
@@ -68,7 +67,7 @@ int main (int argc, char * * argv) {
 	       << PlotStream::Center()
 	       << PlotStream::Family("Sans Serif")
 	       << PlotStream::Size(16)
-	       << "r" 
+	       << "r/L" 
 	       << PlotStream::EndP();
   
   PlotStream yLabelStream(view.yLabelTextEdit());
