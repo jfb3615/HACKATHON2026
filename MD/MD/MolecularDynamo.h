@@ -8,12 +8,14 @@
 class Model;
  
 class MolecularDynamo {
-  public:
+
+public:
  
   enum Thermostat { None, Rescale, Langevin };
  
   MolecularDynamo(Model& physicalSystem, double T, int seed = 234);
  
+  // Take a step in time:
   bool step(double deltaT);
  
   double temperature() const;

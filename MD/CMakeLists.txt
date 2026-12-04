@@ -25,4 +25,4 @@ target_include_directories("test${target}" PUBLIC
 "${CMAKE_CURRENT_SOURCE_DIR}"
 "${CMAKE_CURRENT_SOURCE_DIR}/../Model")
 
-target_link_libraries ("test${target}" PRIVATE ${target} Model Eigen3::Eigen  )
+target_link_libraries ("test${target}" PRIVATE ${target} Visualization Model Eigen3::Eigen  )
