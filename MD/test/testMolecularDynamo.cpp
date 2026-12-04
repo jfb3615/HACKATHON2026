@@ -14,7 +14,11 @@ void runWithDynamo(Model * model) {
   double TLiquidPhase{0.751};
   std::random_device dev;
   MolecularDynamo dynamo(*model,TLiquidPhase,dev());
-  while (1) dynamo.step(0.0000005);
+  int c{0};
+  while (1) {
+    dynamo.step(0.00005);
+    if (c++%1000==0) std::cout << model->temperature() << std::endl;
+  }
 }
 
 
@@ -55,14 +59,14 @@ int main(int argc, char **argv)
   Model  model3(N,rho,T);
  
   std::thread t0(runWithDynamo,&model0);
-  std::thread t1{runModel,&model1};
-  std::thread t2{runModel,&model2};
-  std::thread t3{runModel,&model3};
+  //std::thread t1{runModel,&model1};
+  //std::thread t2{runModel,&model2};
+  //std::thread t3{runModel,&model3};
 
   
 
   AtomScene scene(&model0);
-
+    
   // Initialize an examiner viewer:
   SoQtExaminerViewer eviewer(&mainwin);
   eviewer.setDoubleBuffer(false);
@@ -76,6 +80,7 @@ int main(int argc, char **argv)
 
   // Loop until exit.
   SoQt::mainLoop();
-  for (auto * t : {&t0,&t1,&t2,&t3}) t->join();
+  t0.join();
+  //for (auto * t : {&t0,&t1,&t2,&t3}) t->join();
   
 }
