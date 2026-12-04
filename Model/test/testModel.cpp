@@ -4,7 +4,7 @@
 int main() {
     std::deque<Model> models;
 
-    models.emplace_back(100.0, 10000, 0.5); // (L, N, T)
+    models.emplace_back(100.0, 100, 0.5);
     
     std::cout << "U: " << models[0].potentialEnergy() << std::endl;
     std::cout << "K: " << models[0].kineticEnergy() << std::endl;

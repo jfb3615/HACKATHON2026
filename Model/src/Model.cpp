@@ -23,10 +23,14 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
     // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
     std::gamma_distribution<double> gamma(1.5, kB*initial_temp);
 
+    int n = std::round(std::cbrt(N));
     for (int i{0}; i < N; i++) {
-        // Random position vector
-        x[i] = {u(engine)*L, u(engine)*L, u(engine)*L}; // Might need to update if potential diverges on initialization
-
+        int xi{i % n};
+        int yi{(i/n) % n};
+        int zi{i/n/n};
+        x[i] = {xi*L/n, yi*L/n, zi*L/n};
+        //x[i] = {u(engine)*L, u(engine)*L, u(engine)*L}; // Might need to update if potential diverges on initialization
+        
         // Random velocity vector
         double theta{2.0*std::numbers::pi*u(engine)};
         double cos_phi{2.0*u(engine)-1.0};
