@@ -28,7 +28,8 @@ void MolecularDynamo::applyKick(const std::vector<Eigen::Vector3d> &d){
 }
 
 void MolecularDynamo::refreshAccelerations(){
-    a = model.getA();
+  model.update();
+  a = model.getA();
 }
 
 bool MolecularDynamo::step(double deltaT){
