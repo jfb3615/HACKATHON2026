@@ -31,11 +31,13 @@ class Model {
         // Updates stored global energies and potentials for all particles
         void update();
         
-        // Return energy values
+        // Fetch energies and other useful values
         double kineticEnergy() const;
         double potentialEnergy() const;
         double totalEnergy() const;
         double virial() const;
+        double temperature() const;
+        double pressure() const;
         
         size_t getN() const;
         double getL() const;
@@ -54,9 +56,11 @@ class Model {
         double rcSquared{6.25};
 
         double U;
-        double T;
+        double K;
         double E;
         double V;
+        double T;
+        double P;
 
         std::vector<Eigen::VectorXd> Us;
         std::vector<Eigen::VectorXd> Vs;
@@ -71,9 +75,11 @@ class Model {
         mutable std::shared_mutex mtx_rcSquared;
         
         mutable std::shared_mutex mtx_U;
-        mutable std::shared_mutex mtx_T;
+        mutable std::shared_mutex mtx_K;
         mutable std::shared_mutex mtx_E;
         mutable std::shared_mutex mtx_V;
+        mutable std::shared_mutex mtx_T;
+        mutable std::shared_mutex mtx_P;
 
         mutable std::shared_mutex mtx_Us;
         mutable std::shared_mutex mtx_Vs;

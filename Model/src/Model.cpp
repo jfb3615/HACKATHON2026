@@ -44,9 +44,10 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
     std::unique_lock lockU(mtx_U);
     std::unique_lock lockE(mtx_E);
     std::unique_lock lockV(mtx_V);
-    std::unique_lock lockx(mtx_x);
+    std::unique_lock lockP(mtx_P);
     std::unique_lock lockUs(mtx_Us);
     std::unique_lock lockVs(mtx_Vs);
+    std::unique_lock lockx(mtx_x);
 
     std::shared_lock lockL(mtx_L);
     std::shared_lock lockRc(mtx_rcSquared);
@@ -94,19 +95,29 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
 
     if (std::isinf(U)) std::cout << "Potential has diverged." << std::endl;
 
+    P = (N*T - 2.0/3.0*V)/L/L/L;
+    
     return std::make_pair(dU, x[i]);
 }
 
 std::pair<double, Eigen::Vector3d> Model::kick(size_t i, const Eigen::Vector3d &dv) {
-    std::unique_lock lockT(mtx_T);
+    std::unique_lock lockK(mtx_K);
     std::unique_lock lockE(mtx_E);
+    std::unique_lock lockT(mtx_T);
     std::unique_lock lockv(mtx_v);
 
-    double dT{dv.squaredNorm() + v[i].dot(dv)};
+    double dK{dv.squaredNorm() + v[i].dot(dv)};
     v[i] += dv;
-    T += dT;
-    E += dT;
-    return std::make_pair(dT, v[i]);
+    K += dK;
+    E += dK;
+    T = 2.0/3.0*K/N/kB;
+    return std::make_pair(dK, v[i]);
+}
+
+std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> Model::move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv) {
+    std::pair<double, Eigen::Vector3d> a{move(i, dx)};
+    std::pair<double, Eigen::Vector3d> b{kick(i, dv)};
+    return std::make_tuple(a.first+b.first, a.second, b.second);
 }
 
 void Model::move(const std::vector<Eigen::Vector3d> &dxs) {
@@ -127,17 +138,18 @@ void Model::kick(const std::vector<Eigen::Vector3d> &dvs) {
     for (int i{0}; i < N; i++) v[i] += dvs[i];
 }
 
-std::tuple<double, Eigen::Vector3d, Eigen::Vector3d> Model::move_and_kick(size_t i, const Eigen::Vector3d &dx, const Eigen::Vector3d &dv) {
-    std::pair<double, Eigen::Vector3d> a{move(i, dx)};
-    std::pair<double, Eigen::Vector3d> b{kick(i, dv)};
-    return std::make_tuple(a.first+b.first, a.second, b.second);
+void Model::move_and_kick(const std::vector<Eigen::Vector3d> &dxs, const std::vector<Eigen::Vector3d> &dvs) {
+    move(dxs);
+    kick(dvs);
 }
 
 void Model::update() {
     std::unique_lock lockU(mtx_U);
+    std::unique_lock lockK(mtx_K);
     std::unique_lock lockE(mtx_E);
-    std::unique_lock lockT(mtx_T);
     std::unique_lock lockV(mtx_V);
+    std::unique_lock lockT(mtx_T);
+    std::unique_lock lockP(mtx_P);
     std::unique_lock lockUs(mtx_Us);
     std::unique_lock lockVs(mtx_Vs);
     std::unique_lock lockx(mtx_x);
@@ -148,14 +160,14 @@ void Model::update() {
     std::shared_lock lockRc(mtx_rcSquared);
     std::shared_lock lockv(mtx_v);
     
-    T = 0;
+    K = 0;
     U = 0;
     V = 0;
     a.assign(N, {0.0, 0.0, 0.0});
     Us.assign(N, Eigen::VectorXd::Zero(N));
     Vs.assign(N, Eigen::VectorXd::Zero(N));
     for (int i{0}; i < N; i++) {
-        T += 0.5*m*v[i].squaredNorm();
+        K += 0.5*m*v[i].squaredNorm();
         for (int j{0}; j < i; j++) {
             Eigen::Vector3d rVec{rVector(x[i], x[j])};
             rVec[0] -= L * std::round(rVec[0]/L);
@@ -185,5 +197,8 @@ void Model::update() {
     
     if (std::isinf(U)) std::cout << "Potential has diverged." << std::endl;
 
-    E = T + U;
+    E = K + U;
+
+    T = 2.0/3.0*K/N/kB;
+    P = N*T/(L*L*L) - 2.0*V/3.0/(L*L*L);
 }

@@ -14,8 +14,8 @@ inline double Model::getRho() const {
 }
 
 inline double Model::kineticEnergy() const {
-    std::shared_lock lock(mtx_T);
-    return T;
+    std::shared_lock lock(mtx_K);
+    return K;
 }
 
 inline double Model::potentialEnergy() const {
@@ -31,6 +31,16 @@ inline double Model::totalEnergy() const {
 inline double Model::virial() const {
     std::shared_lock lock(mtx_V);
     return V;
+}
+
+inline double Model::temperature() const {
+    std::shared_lock lock(mtx_T);
+    return T;
+}
+
+inline double Model::pressure() const {
+    std::shared_lock lock(mtx_P);
+    return P;
 }
 
 inline Eigen::Vector3d Model::getX(size_t i) const {
