@@ -1,54 +1,164 @@
 #include "../../Model/Model/Model.h"
 #include "../MD/MD/MolecularDynamo.h"
 
-#include <iomanip>
-#include <iostream>
+#include <cmath>
 #include <vector>
 
+MolecularDynamo::MolecularDynamo(Model &model, double T, int seed)
+    :model(model), targetT(T), engine(seed){
 
-MolecularDynamo::MolecularDynamo(Model &model, double T)
-    :model(model), targetT(T){
+    const size_t N = model.getN();
+    dxs.resize(N);
+    dvs.resize(N);
+
+    refreshAccelerations();
+
+    if (T > 0.0) mode = Langevin;
+    else         mode = None;
+}
+
+void MolecularDynamo::applyMove(const std::vector<Eigen::Vector3d> &d){
+    const size_t N = model.getN();
+    for (size_t i = 0; i < N; ++i) model.move(i, d[i]);
+}
+
+void MolecularDynamo::applyKick(const std::vector<Eigen::Vector3d> &d){
+    const size_t N = model.getN();
+    for (size_t i = 0; i < N; ++i) model.kick(i, d[i]);
+}
+
+void MolecularDynamo::refreshAccelerations(){
+    a = model.getA();
 }
 
 bool MolecularDynamo::step(double deltaT){
+    if (mode == Langevin) return stepLangevin(deltaT);
+    else                  return stepVerlet(deltaT);
+}
+
+bool MolecularDynamo::stepVerlet(double deltaT){
+
+    const size_t N = model.getN();
+    if (a.size() != N) return false;
+
+    for (size_t i = 0; i < N; ++i) dvs[i] = 0.5*deltaT*a[i];
+    applyKick(dvs);
+
+    const std::vector<Eigen::Vector3d> v = model.getV();
+    for (size_t i = 0; i < N; ++i) dxs[i] = deltaT*v[i];
+    applyMove(dxs);
+
+    refreshAccelerations();
+
+    for (size_t i = 0; i < N; ++i) dvs[i] = 0.5*deltaT*a[i];
+    applyKick(dvs);
+
+    if (mode == Rescale) setTemperature();
+
+    sumK += model.kineticEnergy();
+    sumW += model.virial();
+    ++nAvg;
+
     return true;
 }
 
-///Model is the input for the model
-/// h is the time step desired
-/// nSteps is the number of steps
-void runMD(Model &model, double h, int nSteps){
+bool MolecularDynamo::stepLangevin(double deltaT){
 
     const size_t N = model.getN();
+    if (a.size() != N) return false;
+
+    if (tau <= 0.0) return stepVerlet(deltaT);
+
+    const double c1 = std::exp(-deltaT/tau);
+    const double c2 = std::sqrt(targetT*(1.0 - c1*c1));
+
+    for (size_t i = 0; i < N; ++i) dvs[i] = 0.5*deltaT*a[i];
+    applyKick(dvs);
+
+    {
+        const std::vector<Eigen::Vector3d> v = model.getV();
+        for (size_t i = 0; i < N; ++i) dxs[i] = 0.5*deltaT*v[i];
+        applyMove(dxs);
+    }
+
+    {
+        const std::vector<Eigen::Vector3d> v = model.getV();
+        for (size_t i = 0; i < N; ++i) {
+            Eigen::Vector3d xi(gauss(engine), gauss(engine), gauss(engine));
+            dvs[i] = (c1 - 1.0)*v[i] + c2*xi;
+        }
+        applyKick(dvs);
+    }
+
+    {
+        const std::vector<Eigen::Vector3d> v = model.getV();
+        for (size_t i = 0; i < N; ++i) dxs[i] = 0.5*deltaT*v[i];
+        applyMove(dxs);
+    }
+
+    refreshAccelerations();
+
+    for (size_t i = 0; i < N; ++i) dvs[i] = 0.5*deltaT*a[i];
+    applyKick(dvs);
+
+    sumK += model.kineticEnergy();
+    sumW += model.virial();
+    ++nAvg;
+
+    return true;
+}
+
+void MolecularDynamo::setTemperature(){
+
+    const double T = temperature();
+    if (T <= 0.0) return;
+
+    const double lambda = std::sqrt(targetT/T);
+
+    const size_t N = model.getN();
+    const std::vector<Eigen::Vector3d> v = model.getV();
+    for (size_t i = 0; i < N; ++i) dvs[i] = (lambda - 1.0)*v[i];
+    applyKick(dvs);
+}
+
+double MolecularDynamo::temperature() const {
+    const double N = double(model.getN());
+    return 2.0*model.kineticEnergy()/(3.0*N - 3.0);
+}
+
+double MolecularDynamo::meanKineticEnergy() const {
+    if (nAvg == 0) return 0.0;
+    else           return sumK/double(nAvg);
+}
+
+double MolecularDynamo::meanVirial() const {
+    if (nAvg == 0) return 0.0;
+    else           return sumW/double(nAvg);
+}
+
+double MolecularDynamo::meanTemperature() const {
+    const double N = double(model.getN());
+    return 2.0*meanKineticEnergy()/(3.0*N - 3.0);
+}
+
+double MolecularDynamo::pressure() const {
     const double L = model.getL();
     const double V = L*L*L;
-
-    //We begin by setting the starting position and velocity
-    std::vector<Eigen::Vector3d> dxs(N), dvs(N);
-
-    //Then we get the accelleration from those positions and velocity
-    model.update();
-    std::vector<Eigen::Vector3d> a = model.getA();
-
-    //This loop implements the Verlet velocity method from 18.3, with methods from Model.
-    for (int step=0; step<nSteps;++step){
-        for(size_t i= 0; i<N; ++i) dvs[i]=0.5*h*a[i];
-        model.kick(dvs);
-
-        const std::vector<Eigen::Vector3d> v = model.getV();
-        for (size_t i = 0; i<N; ++i) dxs[i]=h*v[i];
-        model.move(dxs);
-
-        model.update();
-        a = model.getA();
-
-        for (size_t i = 0; i<N; ++i) dvs[i] = 0.5*h*a[i];
-        model.kick(dvs);
-
-        const double K = model.kineticEnergy();
-        const double U = model.potentialEnergy();
-        const double W = model.virial();
-
-        const double T = 2.0*K/(3.0*double(N)-3.0);
-    }
+    const double N = double(model.getN());
+    return N*meanTemperature()/V - (2.0/3.0)*meanVirial()/V;
 }
+
+size_t MolecularDynamo::nSamples() const { return nAvg; }
+
+void MolecularDynamo::resetAverages(){
+    sumK = 0.0; sumW = 0.0; nAvg = 0;
+}
+
+void MolecularDynamo::setThermostat(Thermostat t){ mode = t; }
+MolecularDynamo::Thermostat MolecularDynamo::thermostat() const { return mode; }
+
+void   MolecularDynamo::setRelaxationTime(double t){ tau = t; }
+double MolecularDynamo::relaxationTime() const { return tau; }
+
+void   MolecularDynamo::setTargetTemperature(double T){ targetT = T; }
+double MolecularDynamo::targetTemperature() const { return targetT; }
