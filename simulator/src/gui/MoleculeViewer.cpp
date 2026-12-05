@@ -1,4 +1,4 @@
-// The 3D view on the stage: an examiner viewer of the scene (Visualization package)
+// The 3D view on the stage: an examiner viewer of the scene
 #include "MoleculeViewer.h"
 #include "Theme.h"
 #include <Inventor/actions/SoGLRenderAction.h>

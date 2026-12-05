@@ -1,10 +1,9 @@
-// The 3D view on the stage. Stand-in until the Visualization package is in;
-// that one keeps this interface
+// The 3D view on the stage: an examiner viewer of the Visualization package's MoleculeScene
 #ifndef MOLECULEVIEWER_H
 #define MOLECULEVIEWER_H
 #include "AtomColours.h"
 #include "Frame.h"
-#include "MoleculeScene.h"
+#include "Visualization/MoleculeScene.h"
 #include <QWidget>
 #include <functional>
 #include <vector>

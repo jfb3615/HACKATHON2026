@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
 
     MainWindow window;
     if (molecules) {
-        window.addMoleculeView();   // stand-in viewer until the Visualization package is in
+        window.addMoleculeView();
     } else {
         window.drawOffScreen();
     }

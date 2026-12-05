@@ -6,15 +6,15 @@
 
 namespace Structure {
 
-double crystalOrder(const System& system) {
-    const double cells = std::round(std::cbrt(system.size() / 4.0));
-    const double k = 2.0 * std::numbers::pi * cells / system.boxLength();
+double crystalOrder(const Positions& positions, double boxLength) {
+    const double cells = std::round(std::cbrt(positions.size() / 4.0));
+    const double k = 2.0 * std::numbers::pi * cells / boxLength;
     std::complex<double> sum = 0;
-    for (const System::Vector& r : system.positions()) sum += std::polar(1.0, k * (r[0] + r[1] + r[2]));
-    return std::abs(sum) / system.size();
+    for (const Eigen::Vector3d& r : positions) sum += std::polar(1.0, k * (r[0] + r[1] + r[2]));
+    return std::abs(sum) / positions.size();
 }
 
-double bondOrder(const std::vector<System::Vector>& positions, double boxLength) {
+double bondOrder(const Positions& positions, double boxLength) {
     const size_t n = positions.size();
     const double L = boxLength, iL = 1.0 / L, reach = std::min(1.4, 0.5 * L), reach2 = reach * reach;
     // sums over bonds of P6m(z) (x + iy)^m
@@ -56,11 +56,14 @@ double bondOrder(const std::vector<System::Vector>& positions, double boxLength)
     return order;
 }
 
-double neighbours(const System& system) {
-    return 2.0 * double(system.pairsInRange()) / system.size();
+double neighbours(const Positions& positions, double boxLength, double distance) {
+    const std::vector<int> near = coordination(positions, boxLength, distance);
+    double sum = 0;
+    for (int count : near) sum += count;
+    return near.empty() ? 0.0 : sum / near.size();
 }
 
-std::vector<double> pairCorrelation(const std::vector<System::Vector>& positions, double boxLength, double rMax,
+std::vector<double> pairCorrelation(const Positions& positions, double boxLength, double rMax,
                                     double binWidth) {
     const size_t n = positions.size(), bins = static_cast<size_t>(std::floor(rMax / binWidth + 1e-9));
     std::vector<double> g(bins, 0.0);
@@ -88,7 +91,7 @@ std::vector<double> pairCorrelation(const std::vector<System::Vector>& positions
     return g;
 }
 
-std::vector<int> coordination(const std::vector<System::Vector>& positions, double boxLength, double distance) {
+std::vector<int> coordination(const Positions& positions, double boxLength, double distance) {
     const size_t n = positions.size();
     std::vector<int> count(n, 0);
     const double L = boxLength, iL = 1.0 / L, d2Max = distance * distance;

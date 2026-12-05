@@ -1,5 +1,4 @@
 #include "RadialDistribution.h"
-#include "System.h"
 #include <cmath>
 #include <numbers>
 #include <stdexcept>
@@ -11,22 +10,19 @@ RadialDistribution::RadialDistribution(double rMax, double binWidth) : _width(bi
     _counts.assign(static_cast<size_t>(std::floor(rMax / binWidth + 1e-9)), 0.0);
 }
 
-void RadialDistribution::observe(const System& system, const Sample& sample) {
-    if (sample.production) add(system);
-}
-
-void RadialDistribution::add(const System& system) {
-    if (rMax() > 0.5 * system.boxLength() * (1 + 1e-9))
+void RadialDistribution::add(const std::vector<Eigen::Vector3d>& r, double boxLength) {
+    if (rMax() > 0.5 * boxLength * (1 + 1e-9))
         throw std::invalid_argument("RadialDistribution: rMax is more than half the box length");
+    const unsigned int n = static_cast<unsigned int>(r.size());
+    const double volume = boxLength * boxLength * boxLength;
     if (_configurations == 0) {
-        _n = system.size();
-        _volume = system.volume();
-    } else if (_n != system.size() || std::fabs(_volume - system.volume()) > 1e-9 * _volume) {
+        _n = n;
+        _volume = volume;
+    } else if (_n != n || std::fabs(_volume - volume) > 1e-9 * _volume) {
         throw std::invalid_argument("RadialDistribution: the system has changed size");
     }
 
-    const std::vector<System::Vector>& r = system.positions();
-    const double L = system.boxLength(), iL = 1.0 / L, r2Max = rMax() * rMax(), iWidth = 1.0 / _width;
+    const double L = boxLength, iL = 1.0 / L, r2Max = rMax() * rMax(), iWidth = 1.0 / _width;
     const size_t nBins = _counts.size();
     for (unsigned int i = 0; i + 1 < _n; ++i) {
         for (unsigned int j = i + 1; j < _n; ++j) {

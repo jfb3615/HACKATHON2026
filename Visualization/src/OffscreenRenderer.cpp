@@ -1,6 +1,5 @@
-// Draws the scene into a picture without a window (Visualization package)
-#include "OffscreenRenderer.h"
-#include "Theme.h"
+// Draws the scene into a picture without a window
+#include "Visualization/OffscreenRenderer.h"
 #include <QPainter>
 #include <Inventor/SbColor.h>
 #include <Inventor/SbViewportRegion.h>
@@ -120,8 +119,7 @@ QImage OffscreenRenderer::render(SoNode* scene, const QColor& background) {
     if (!scene) return picture;
     if (!_gl) {
         QPainter painter(&picture);
-        painter.setPen(Theme::FAINT);
-        painter.setFont(Theme::caps(9));
+        painter.setPen(QColor(118, 126, 140));
         painter.drawText(picture.rect(), Qt::AlignCenter, "THE ATOMS CANNOT BE DRAWN HERE\n\nNO OPENGL");
         return picture;
     }

@@ -1,5 +1,5 @@
-// The atoms in their box, for the 3D view (Visualization package)
-#include "MoleculeScene.h"
+// The atoms in their box, for the 3D view
+#include "Visualization/MoleculeScene.h"
 #include <Inventor/SoDB.h>
 #include <Inventor/SoPath.h>
 #include <Inventor/SoPickedPoint.h>

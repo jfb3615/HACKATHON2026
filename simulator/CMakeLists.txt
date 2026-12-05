@@ -10,15 +10,12 @@ find_package(Threads REQUIRED)
 
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
-# runs, results and post-processing over the Model, MC and MD packages; no Qt
+# runs and results over the Model, MC, MD and PostProcess packages; no window
 add_library(simulatorcore STATIC
-  ${ROOT}/src/model/System.cpp
-  ${ROOT}/src/mc/TeamSampler.cpp
-  ${ROOT}/src/mc/MonteCarlo.cpp
-  ${ROOT}/src/md/MolecularDynamics.cpp
-  ${ROOT}/src/post/RadialDistribution.cpp
-  ${ROOT}/src/post/Statistics.cpp
-  ${ROOT}/src/post/Structure.cpp
+  ${ROOT}/src/adapters/System.cpp
+  ${ROOT}/src/adapters/TeamSampler.cpp
+  ${ROOT}/src/adapters/MonteCarlo.cpp
+  ${ROOT}/src/adapters/MolecularDynamics.cpp
   ${ROOT}/src/framework/RunConfig.cpp
   ${ROOT}/src/framework/Frame.cpp
   ${ROOT}/src/framework/Recorder.cpp
@@ -29,8 +26,8 @@ add_library(simulatorcore STATIC
   ${ROOT}/src/framework/Results.cpp
   ${ROOT}/src/framework/Data.cpp)
 target_include_directories(simulatorcore PUBLIC
-  ${ROOT}/src/model ${ROOT}/src/md ${ROOT}/src/mc ${ROOT}/src/post ${ROOT}/src/framework)
-target_link_libraries(simulatorcore PUBLIC Model MC MD Eigen3::Eigen Threads::Threads)
+  ${ROOT}/src/adapters ${ROOT}/src/framework)
+target_link_libraries(simulatorcore PUBLIC Model MC MD PostProcess Eigen3::Eigen Threads::Threads)
 
 add_executable(argonbatch ${ROOT}/apps/argonbatch.cpp)
 target_link_libraries(argonbatch PRIVATE simulatorcore)
@@ -45,7 +42,7 @@ foreach(name framework post)
   add_test(NAME ${name} COMMAND test_${name})
 endforeach()
 
-# the window: Qt and Qat; Coin for the scene the Visualization package fills
+# the window: Qt and Qat, with the 3D scene of the Visualization package
 option(SIMULATOR_GUI "Build the window" ON)
 if(SIMULATOR_GUI)
   find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
@@ -53,21 +50,6 @@ if(SIMULATOR_GUI)
   find_package(SoQt REQUIRED)
   set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
   set(CMAKE_AUTOMOC ON)
-
-  add_library(simulatorvis STATIC
-    ${ROOT}/src/vis/MoleculeScene.cpp
-    ${ROOT}/src/vis/AtomColours.cpp
-    ${ROOT}/src/vis/MoleculeViewer.cpp
-    ${ROOT}/src/vis/OffscreenRenderer.cpp)
-  target_include_directories(simulatorvis PUBLIC ${ROOT}/src/vis ${ROOT}/src/gui)
-  target_link_libraries(simulatorvis PUBLIC simulatorcore SoQt::SoQt Qt6::Widgets Qt6::Gui)
-  target_compile_definitions(simulatorvis PUBLIC ARGON_OFFSCREEN)
-  if(APPLE)
-    # macOS has no CGL pbuffers any more: draw off screen through a Qt OpenGL context
-    find_package(Qt6 REQUIRED COMPONENTS OpenGL)
-    target_link_libraries(simulatorvis PUBLIC Qt6::OpenGL)
-    target_compile_definitions(simulatorvis PUBLIC ARGON_OFFSCREEN_QT)
-  endif()
 
   add_library(simulatorgui STATIC
     ${ROOT}/src/gui/MainWindow.cpp
@@ -80,10 +62,12 @@ if(SIMULATOR_GUI)
     ${ROOT}/src/gui/StagePanel.cpp
     ${ROOT}/src/gui/Explorer.cpp
     ${ROOT}/src/gui/Intro.cpp
-    ${ROOT}/src/gui/GifWriter.cpp)
+    ${ROOT}/src/gui/GifWriter.cpp
+    ${ROOT}/src/gui/AtomColours.cpp
+    ${ROOT}/src/gui/MoleculeViewer.cpp)
   target_include_directories(simulatorgui PUBLIC ${ROOT}/src/gui)
   target_compile_definitions(simulatorgui PUBLIC ARGON_FONT_DIR="${ROOT}/fonts")
-  target_link_libraries(simulatorgui PUBLIC simulatorvis simulatorcore
+  target_link_libraries(simulatorgui PUBLIC Visualization simulatorcore SoQt::SoQt
     Qat::QatPlotWidgets Qat::QatPlotting Qat::QatDataAnalysis Qat::QatGenericFunctions
     Qt6::Widgets Qt6::Gui Qt6::Core)
 

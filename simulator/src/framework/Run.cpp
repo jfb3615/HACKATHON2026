@@ -70,8 +70,8 @@ Run::Run(const RunConfig& config, const SimulationFactory& factory)
     _newest = _simulation->sample();
     _newest.density = _system->density();
     _newest.wanted = _asked;
-    _newest.order = Structure::bondOrder(*_system);
-    _newest.neighbours = Structure::neighbours(*_system);
+    _newest.order = Structure::bondOrder(_system->positions(), _system->boxLength());
+    _newest.neighbours = Structure::neighbours(_system->positions(), _system->boxLength(), System::CUTOFF);
 }
 
 Run::~Run() {
@@ -234,8 +234,8 @@ void Run::measure(unsigned long step) {
     sample.production = production;
     sample.density = _system->density();
     sample.wanted = _asked;
-    sample.order = Structure::bondOrder(*_system);
-    sample.neighbours = Structure::neighbours(*_system);
+    sample.order = Structure::bondOrder(_system->positions(), _system->boxLength());
+    sample.neighbours = Structure::neighbours(_system->positions(), _system->boxLength(), System::CUTOFF);
 
     // frames: every _frameEvery steps, counted from the start of production
     bool takeFrame = false;
@@ -259,7 +259,8 @@ void Run::measure(unsigned long step) {
         _newest = sample;
     }
     // g(r) summed over a run only means something if the box stays the same
-    if (step % _config.rdfEvery == 0 && !_config.endless && _config.endDensity <= 0 && !_config.barostat) _rdf.observe(*_system, sample);
+    if (step % _config.rdfEvery == 0 && !_config.endless && _config.endDensity <= 0 && !_config.barostat && sample.production)
+        _rdf.add(_system->positions(), _system->boxLength());
     for (const Extra& extra : _extras)
         if (step % extra.every == 0) extra.observer->observe(*_system, sample);
     if (takeFrame) {

@@ -2,7 +2,7 @@
 #ifndef ATOMCOLOURS_H
 #define ATOMCOLOURS_H
 #include "Frame.h"
-#include "MoleculeScene.h"
+#include "Visualization/MoleculeScene.h"
 #include <vector>
 
 enum class Colouring { SPEED, DENSITY, MOTION, PLAIN };

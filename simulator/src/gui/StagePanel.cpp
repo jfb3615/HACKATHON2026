@@ -1,9 +1,9 @@
 #include "StagePanel.h"
 #include "Chart.h"
-#include "MoleculeScene.h"
+#include "Visualization/MoleculeScene.h"
 #include "MoleculeViewer.h"
 #ifdef ARGON_OFFSCREEN
-#include "OffscreenRenderer.h"
+#include "Visualization/OffscreenRenderer.h"
 #include <Inventor/nodes/SoSeparator.h>
 #endif
 #include "PhaseDiagram.h"

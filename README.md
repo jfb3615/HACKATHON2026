@@ -27,3 +27,8 @@ The CMakeLists.txt will need tweaking if you like with packages besides Eigen.
 
 
 So far, only the library libModule.so is built, because that is the only package which has been populated (by Nate) so far.  Others will be added to the build by the Project Manager as code is added. 
+
+# To run the program
+
+After the build, `./build/bin/argon` opens the simulator from the top of the repository
+(`./bin/argon` if you built inside `build`). How to use it is in simulator/README.md.

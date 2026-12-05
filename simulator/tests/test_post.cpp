@@ -15,7 +15,7 @@ int main() {
     {
         System crystal(4, 1.0, 1.0);
         RadialDistribution rdf(0.5 * crystal.boxLength(), 0.002);
-        rdf.add(crystal);
+        rdf.add(crystal.positions(), crystal.boxLength());
         const double a = crystal.boxLength() / 4, nearest = a / std::sqrt(2.0);
         CHECK(rdf.configurations() == 1);
         // 12 nearest neighbours, then 6 more at a, then 24 more at a sqrt(3/2)
@@ -41,8 +41,10 @@ int main() {
         RadialDistribution rdf(5.0, 0.05);
         const unsigned int configurations = 300, n = 108;
         const double volume = n / 0.01;
-        for (unsigned int seed = 1; seed <= configurations; ++seed)
-            rdf.add(System(3, 0.01, 1.0, seed, System::Start::RANDOM));
+        for (unsigned int seed = 1; seed <= configurations; ++seed) {
+            const System gas(3, 0.01, 1.0, seed, System::Start::RANDOM);
+            rdf.add(gas.positions(), gas.boxLength());
+        }
         double worst = 0, sum = 0;
         int count = 0;
         for (unsigned int bin = 0; bin < rdf.bins(); ++bin) {
@@ -74,7 +76,7 @@ int main() {
             for (int k = 0; k < 5; ++k) mc.advance(Simulation::Phase::PRODUCTION);
             Sample s = mc.sample();
             s.production = true;
-            rdf.observe(system, s);
+            rdf.add(system.positions(), system.boxLength());
             potential += (s.potential + s.energyCorrection) / system.size();
             pressure += s.pressure + s.pressureCorrection;
         }
@@ -86,23 +88,17 @@ int main() {
         CHECK_CLOSE(rdf.potentialPerAtom(), potential, 2e-3);
         CHECK_CLOSE(rdf.energyPerAtom(T), 1.5 * T + potential, 2e-3);
         CHECK_CLOSE(rdf.pressure(T), pressure, 5e-3);
-
-        // warm-up samples are not counted
-        Sample warm = mc.sample();
-        warm.production = false;
-        rdf.observe(system, warm);
-        CHECK(rdf.configurations() == static_cast<unsigned long>(n));
     }
 
     section("misuse");
     {
         System system(3, 0.8, 1.0);
         RadialDistribution tooFar(0.6 * system.boxLength(), 0.01);
-        CHECK_THROWS(tooFar.add(system), std::invalid_argument);
+        CHECK_THROWS(tooFar.add(system.positions(), system.boxLength()), std::invalid_argument);
         RadialDistribution rdf(2.0, 0.01);
-        rdf.add(system);
+        rdf.add(system.positions(), system.boxLength());
         System other(4, 0.8, 1.0);
-        CHECK_THROWS(rdf.add(other), std::invalid_argument);
+        CHECK_THROWS(rdf.add(other.positions(), other.boxLength()), std::invalid_argument);
         CHECK_THROWS(RadialDistribution(1.0, 0.0), std::invalid_argument);
         CHECK_THROWS(rdf.merged(0), std::invalid_argument);
         RadialDistribution empty(2.0, 0.01);
@@ -113,8 +109,8 @@ int main() {
     {
         // the perfect lattice: both order parameters are 1, every atom has 12 neighbours
         System crystal(4, 1.0, 1.0);
-        CHECK_CLOSE(Structure::bondOrder(crystal), 1.0, 1e-4);
-        CHECK_CLOSE(Structure::crystalOrder(crystal), 1.0, 1e-12);
+        CHECK_CLOSE(Structure::bondOrder(crystal.positions(), crystal.boxLength()), 1.0, 1e-4);
+        CHECK_CLOSE(Structure::crystalOrder(crystal.positions(), crystal.boxLength()), 1.0, 1e-12);
         std::vector<int> near = Structure::coordination(crystal.positions(), crystal.boxLength(), 1.3);
         bool twelve = true;
         for (int count : near) twelve = twelve && count == 12;
@@ -133,8 +129,8 @@ int main() {
             System system(4, density[k], temperature[k], 1, k == 2 ? System::Start::RANDOM : System::Start::FCC);
             MolecularDynamics md(system, 0.004, temperature[k]);
             for (int i = 0; i < 5000; ++i) md.advance(Simulation::Phase::WARMUP);
-            order[k] = Structure::bondOrder(system);
-            neighbours[k] = Structure::neighbours(system);
+            order[k] = Structure::bondOrder(system.positions(), system.boxLength());
+            neighbours[k] = Structure::neighbours(system.positions(), system.boxLength(), System::CUTOFF);
         }
         std::printf("  bond order: solid %.2f, liquid %.2f, gas %.2f     neighbours within the cutoff: %.0f, %.0f, %.1f\n", order[0],
                     order[1], order[2], neighbours[0], neighbours[1], neighbours[2]);

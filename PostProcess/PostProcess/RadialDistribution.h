@@ -1,16 +1,16 @@
 // Post-processing: the pair correlation function g(r)
 #ifndef RADIALDISTRIBUTION_H
 #define RADIALDISTRIBUTION_H
-#include "Simulation.h"
+#include <Eigen/Dense>
 #include <vector>
 
-class RadialDistribution : public Observer {
+class RadialDistribution {
 public:
     // Distances up to rMax, which must not be more than half the box length
     explicit RadialDistribution(double rMax, double binWidth = 0.002);
 
-    void observe(const System& system, const Sample& sample) override;
-    void add(const System& system);
+    // One configuration: the atoms in a periodic cubic box of side boxLength
+    void add(const std::vector<Eigen::Vector3d>& positions, double boxLength);
 
     unsigned int bins() const { return static_cast<unsigned int>(_counts.size()); }
     double binWidth() const { return _width; }
