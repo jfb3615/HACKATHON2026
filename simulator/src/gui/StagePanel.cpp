@@ -658,10 +658,10 @@ QString StagePanel::describe(const Frame& frame) {
     mean /= double(frame.neighbours.size());
     const double radius = Recorder::NEAR;
     const double even = frame.sample.density * 4.0 / 3.0 * 3.14159265358979 * radius * radius * radius;
-    if (mean > 2.0 && mean > 1.5 * even) return "clusters and voids";
+    if (mean > 2.0 && mean > 1.5 * even) return "liquid and vapour";
     if (mean < 1.5) return "dilute gas";
     if (mean < 6.5) return "dense gas";
-    return "dense, disordered";
+    return "liquid-like";
 }
 
 void StagePanel::setCompanion(const Frame& frame) {
