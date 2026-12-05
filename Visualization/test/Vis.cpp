@@ -1,6 +1,7 @@
 // SoQt includes
 #include <Inventor/Qt/SoQt.h>
 #include <Inventor/Qt/viewers/SoQtExaminerViewer.h>
+#include <Inventor/sensors/SoTimerSensor.h>
 #include <QApplication>
 #include <QWidget>
 
@@ -51,13 +52,23 @@ int main(int argc, char **argv)
   std::thread t3{runModel,&model3};
  
 
-  AtomScene scene(&model0);
+  // The scene only draws what it is handed. Draw one frame now so
+  AtomScene scene;
+  scene.showAtoms(model0.getX(), model0.getL());
+
+  struct Feed { AtomScene *scene; Model *model; } feed{&scene, &model0};
+  SoTimerSensor timer([](void *data, SoSensor *) {
+                        auto *f = static_cast<Feed *>(data);
+                        f->scene->showAtoms(f->model->getX(), f->model->getL());
+                      }, &feed);
+  timer.setInterval(1.0 / 30.0);   // the simulator redraws up to ~30 times a second
+  timer.schedule();
 
   // Initialize an examiner viewer:
   SoQtExaminerViewer eviewer(&mainwin);
   eviewer.setDoubleBuffer(false);
 
-  eviewer.setSceneGraph(scene.getSceneGraph());
+  eviewer.setSceneGraph(scene.root());
   eviewer.viewAll();
   eviewer.show();
 

@@ -10,6 +10,8 @@
 #include <vector>
 
 class QLabel;
+class QEvent;
+class SoQtExaminerViewer;
 
 class MoleculeViewer : public QWidget {
 public:
@@ -27,9 +29,14 @@ public:
     static double radiusFor(double boxLength);   // sigma
 
 private:
+    void aim();                                  // fit the camera to what is shown
+    static int onEvent(void* self, QEvent* event);   // SoQt's event callback (SbBool is int)
+
     MoleculeScene _scene;
     QLabel* _numbers;
     std::function<void(int)> _picked;
+    SoQtExaminerViewer* _viewer = nullptr;       // deleted before _scene
+    double _aimedSeen = -1, _aimedBox = -1;      // what the camera was last fitted to
 };
 
 #endif

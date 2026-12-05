@@ -7,6 +7,11 @@
 
 class SoNode;
 class SoSeparator;
+class SoSphere;
+class SoCube;
+class SoTranslation;
+class SoMaterial;
+class SoCoordinate3;
 
 class MoleculeScene {
 public:
@@ -63,6 +68,29 @@ public:
 
 private:
     void placeBar();
+    void buildAtoms(unsigned int n);
+    void resizeBox(double L);
+    void placeImages();
+    void paintAtoms();
+
+    // _root -> _images -> one copy of _cell per periodic image -> box + _atomNodes
+    //       -> _trail, _barNode (added only once they have points: an empty
+    //          line set crashes Coin when it is drawn)
+    SoSeparator* _cell = nullptr;
+    SoSeparator* _atomNodes = nullptr;      // one separator per atom: material, translation, sphere
+    SoSeparator* _images = nullptr;
+    SoSeparator* _trail = nullptr;
+    SoSeparator* _barNode = nullptr;
+    SoCoordinate3* _barPoints = nullptr;
+    SoSphere* _sphere = nullptr;            // shared by every atom
+    SoCube* _box = nullptr;
+    SoTranslation* _boxCentre = nullptr;
+    SoMaterial* _boxMaterial = nullptr;
+    std::vector<SoTranslation*> _translations;
+    std::vector<SoMaterial*> _materials;
+    std::vector<Colour> _colours;           // as handed over, before brightness
+    double _imagesFor = -1;                 // box length the images were placed for
+    unsigned int _imagesSide = 0;
 
     SoSeparator* _root = nullptr;
     double _bar = 0;

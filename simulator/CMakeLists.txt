@@ -62,6 +62,12 @@ if(SIMULATOR_GUI)
   target_include_directories(simulatorvis PUBLIC ${ROOT}/src/vis ${ROOT}/src/gui)
   target_link_libraries(simulatorvis PUBLIC simulatorcore SoQt::SoQt Qt6::Widgets Qt6::Gui)
   target_compile_definitions(simulatorvis PUBLIC ARGON_OFFSCREEN)
+  if(APPLE)
+    # macOS has no CGL pbuffers any more: draw off screen through a Qt OpenGL context
+    find_package(Qt6 REQUIRED COMPONENTS OpenGL)
+    target_link_libraries(simulatorvis PUBLIC Qt6::OpenGL)
+    target_compile_definitions(simulatorvis PUBLIC ARGON_OFFSCREEN_QT)
+  endif()
 
   add_library(simulatorgui STATIC
     ${ROOT}/src/gui/MainWindow.cpp

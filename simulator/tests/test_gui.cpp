@@ -96,7 +96,7 @@ static std::vector<Frame> madeUpFilm(size_t length) {
 // MD runs go to MC until the MD package is in; then set this to true
 static const bool MD_IN = false;
 // picking atoms in the picture needs the Visualization package
-static const bool VIS_IN = false;
+static const bool VIS_IN = true;
 
 static RunConfig quick(const std::string& name, const std::string& wanted, double temperature, double density) {
     const std::string method = wanted == "MD" && !MD_IN ? "MC" : wanted;

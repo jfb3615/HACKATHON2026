@@ -5,6 +5,7 @@
 #include <QImage>
 
 class SoNode;
+class SoOffscreenRenderer;
 
 class OffscreenRenderer {
 public:
@@ -20,6 +21,7 @@ public:
 
 private:
     int _width, _height;
+    SoOffscreenRenderer* _gl = nullptr;   // draws at twice the size, for smooth edges
 };
 
 #endif
