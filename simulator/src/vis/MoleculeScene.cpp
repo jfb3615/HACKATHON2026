@@ -169,6 +169,7 @@ void MoleculeScene::paintAtoms() {
         const Colour& c = probed ? PROBED : coloured ? _colours[i] : PLAIN;
         _materials[i]->diffuseColor.setValue(std::min(1.0f, b * c[0]), std::min(1.0f, b * c[1]), std::min(1.0f, b * c[2]));
         _materials[i]->emissiveColor.setValue(probed ? 0.45f : 0.0f, probed ? 0.45f : 0.0f, probed ? 0.45f : 0.0f);
+        _materials[i]->transparency = _selected >= 0 && !probed ? 0.88f : 0.0f;   // the others fade while one is followed
     }
 }
 

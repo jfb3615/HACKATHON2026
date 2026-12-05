@@ -1,6 +1,7 @@
 // The 3D view on the stage: an examiner viewer of the scene (Visualization package)
 #include "MoleculeViewer.h"
 #include "Theme.h"
+#include <Inventor/actions/SoGLRenderAction.h>
 #include <Inventor/Qt/SoQt.h>
 #include <Inventor/Qt/viewers/SoQtExaminerViewer.h>
 #include <Inventor/SbViewportRegion.h>
@@ -45,6 +46,7 @@ MoleculeViewer::MoleculeViewer(QWidget* parent) : QWidget(parent) {
     _viewer->setDecoration(false);
     _viewer->setBackgroundColor(SbColor(float(Theme::BACKGROUND.redF()), float(Theme::BACKGROUND.greenF()),
                                         float(Theme::BACKGROUND.blueF())));
+    _viewer->setTransparencyType(SoGLRenderAction::SORTED_OBJECT_BLEND);   // faded atoms see-through
     _viewer->setSceneGraph(_scene.root());
     _viewer->setEventCallback(&MoleculeViewer::onEvent, this);
 }

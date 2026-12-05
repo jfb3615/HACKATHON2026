@@ -28,7 +28,8 @@ private:
     std::vector<std::vector<double>> _columns;
 };
 
-// A text file of numbers in columns
+// A text file of numbers in columns: comma-separated with a line of names (series.csv),
+// or separated by spaces with the names in a comment line (older .dat files)
 Table readTable(const std::string& path);
 
 // One run in summary.csv: its name, its method

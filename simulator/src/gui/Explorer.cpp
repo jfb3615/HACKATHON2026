@@ -81,24 +81,18 @@ Explorer::Explorer(QWidget* parent) : QWidget(parent) {
     auto onStage = [this](const QRect& r) { return QRect(_stage->mapTo(this, r.topLeft()), r.size()); };
     auto row = [this](int which) { return _rows[which]->geometry().adjusted(-6, -4, 6, 4); };
     _intro = new Intro(this, {
-        {"System", "256 argon atoms in a periodic cell, rendered at true scale and coloured by speed. Drag to rotate. Scroll to zoom.",
+        {"Atoms", "Argon atoms in a periodic box, coloured by speed. Drag to rotate, scroll to zoom.",
          "", Intro::Event::NONE, [=, this] { return onStage(_stage->atomsArea()); }},
-        {"State control", "The phase diagram sets the target state. The system is driven to the selected density and temperature, "
-                          "and its trajectory is traced on the diagram.",
-         "Select a state on the diagram", Intro::Event::STEERED, [=, this] { return onStage(_stage->diagram()->geometry()); }},
-        {"Diagnostics", "Equilibrium phase: the phase-diagram prediction for the current state. Observed structure: classification "
-                        "from bond order and coordination. A mismatch indicates a metastable state. PLOTS adds g(r), energy and order.",
+        {"Phase diagram", "Click a state. The system goes there and its path is traced.",
+         "Click the diagram", Intro::Event::STEERED, [=, this] { return onStage(_stage->diagram()->geometry()); }},
+        {"Readings", "Predicted phase against observed structure. When they differ, the state is metastable.",
          "", Intro::Event::NONE, [=, this] { return onStage(_stage->readingsArea()); }},
-        {"Scenarios", "A scenario reinitialises the system and drives it across a phase boundary along a defined path. "
-                      "Energy, order and g(r) are tracked throughout.",
+        {"Processes", "Take the system across a phase boundary along a set path.",
          "Open PROCESS and run MELT", Intro::Event::PROCESS, [=, this] { return row(0); }},
-        {"Advanced", "ADVANCED opens constant pressure, a parallel Monte Carlo run, system size, display options and the atom probe. "
-                     "The run is recorded continuously and can be reviewed and exported there. F1 reopens this briefing.",
+        {"Advanced", "Pressure, MD and MC, system size, display, probe, replay. F1 shows this again.",
          "", Intro::Event::NONE, [=, this] { return row(0); }},
     });
-    // The veil of the tour cannot dim the 3D view, which OpenGL draws on top of it
-    connect(_intro, &Intro::at, this, [this](int step) { _stage->setAtomsDimmed(step > 0); });
-    _intro->keepClear([=, this] { return onStage(_stage->atomsArea()); });   // the OpenGL view would draw over the card
+    _intro->keepClear([=, this] { return onStage(_stage->atomsArea()); });   // the card stays off the atoms
     QShortcut* again = new QShortcut(QKeySequence(Qt::Key_F1), this);
     again->setContext(Qt::WidgetWithChildrenShortcut);
     connect(again, &QShortcut::activated, this, [this] { _intro->start(); });
@@ -241,7 +235,7 @@ void Explorer::buildControls() {
     connect(plots, &QPushButton::toggled, this, [this](bool on) { _stage->setChartsShown(on); });
     top->addWidget(plots);
     _stage->setChartsShown(false);   // the diagram alone, until more is asked for
-    _more = button("ADVANCED", "Show or hide the further controls: constant pressure, Monte Carlo, system size,\ndisplay options, the atom probe and the recording.");
+    _more = button("ADVANCED", "Show or hide the further controls: constant pressure, the methods, system size,\ndisplay options, the probe and the replay.");
     _more->setObjectName("advanced");
     _more->setCheckable(true);
     connect(_more, &QPushButton::toggled, _advanced, &QWidget::setVisible);
@@ -271,10 +265,18 @@ void Explorer::buildControls() {
     middle->addWidget(_bar);
     rule(middle);
 
+    _dynamics = new QCheckBox("MOLECULAR DYNAMICS");
+    _dynamics->setFont(Theme::caps(8));
+    _dynamics->setChecked(true);
+    _dynamics->setToolTip("Run molecular dynamics live. Without it the live system runs Monte Carlo.");
+    connect(_dynamics, &QCheckBox::toggled, this, [this](bool on) { setDynamics(on); });
+    middle->addWidget(_dynamics);
+
     _alongside = new QCheckBox("MONTE CARLO");
     _alongside->setFont(Theme::caps(8));
-    _alongside->setToolTip("Run Monte Carlo in parallel at the same state, in a separate thread.\n"
-        "Its g(r) is overlaid and its potential energy displayed for cross-validation.");
+    _alongside->setChecked(true);
+    _alongside->setToolTip("Run Monte Carlo at the same state, in a separate thread.\n"
+        "With molecular dynamics on, its g(r) is overlaid and its potential energy displayed for cross-validation.");
     connect(_alongside, &QCheckBox::toggled, this, [this](bool on) { setAlongside(on); });
     middle->addWidget(_alongside);
     rule(middle);
@@ -283,22 +285,25 @@ void Explorer::buildControls() {
     _atoms = new QComboBox;
     _atoms->addItems({"256", "500", "864"});
     _atoms->setFont(Theme::font(11));
-    _atoms->setToolTip("System size. Larger systems reduce fluctuations and run slower:\n"
-        "3800, 1150 and 500 steps per second. Reinitialises the system.");
+    _atoms->setToolTip("System size. Larger systems reduce fluctuations and run slower.\n"
+        "Reinitialises the system.");
     connect(_atoms, &QComboBox::activated, this, [this](int index) { setAtoms(index == 0 ? 256 : index == 1 ? 500 : 864); });
     middle->addWidget(_atoms);
 
     rule(middle);
-    middle->addWidget(label("SPEED"));
+    middle->addWidget(label("SIMULATION RATE"));
     _speed = new QSlider(Qt::Horizontal);
     _speed->setRange(0, 100);
     _speed->setFixedWidth(120);
-    _speed->setToolTip("Simulated time per second of wall time. Display rate only; the physics is unchanged.");
-    _speedLabel = reading(70);
+    _speed->setToolTip("How many steps the live system runs per second of real time, for watching.\n"
+        "A molecular dynamics step is 0.004 t0 (8.6 fs), a Monte Carlo step is one sweep.\n"
+        "The reading shows the rate reached. Only the pace changes, not the physics.\n"
+        "This is not the speed of the atoms.");
+    _speedLabel = reading(84);
     connect(_speed, &QSlider::valueChanged, this, [this](int v) {
         double pace = 100.0 * std::pow(80.0, v / 100.0);
         if (_run) _run->setPace(pace);
-        _speedLabel->setText(QString("%1 ps/s").arg(Units::picoseconds(pace * 0.004), 0, 'f', pace * 0.004 < 5 ? 1 : 0));
+        _speedLabel->setText(QString("%1 steps/s").arg(pace, 0, 'f', 0));   // until the rate reached is measured
     });
     middle->addWidget(_speed);
     middle->addWidget(_speedLabel);
@@ -322,32 +327,14 @@ void Explorer::buildControls() {
     shown->addWidget(_colouring);
     rule(shown);
 
-    shown->addWidget(label("PROBE"));
-    _probe = new QSpinBox;
+    // one button: PROBE follows an atom, RELEASE lets it go; a double click on the picture picks one
+    _probe = button("PROBE", "Follow one atom: the others fade, and its path, speed, force and energy are shown.\n"
+                             "A double click on an atom in the picture follows that one instead.");
     _probe->setObjectName("probe");
-    _probe->setRange(0, 256);
-    _probe->setSpecialValueText("off");
-    _probe->setFixedWidth(58);
-    _probe->setFont(Theme::font(11));
-    _probe->setToolTip("Atom probe. Double-click an atom in the 3D view, or enter its number.\n"
-                       "The atom is highlighted, its trajectory traced, and its position, speed,\n"
-                       "displacement, coordination, the force on it and its interaction energy displayed.\n"
-                       "RELEASE, or a double-click on empty space, ends the probe.");
-    QPushButton* release = button("RELEASE", "Release the probed atom and restore the normal display.");
-    release->setObjectName("release");
-    release->setEnabled(false);
-    connect(release, &QPushButton::clicked, this, [this] { _probe->setValue(0); });
-    connect(_probe, &QSpinBox::valueChanged, this, [this, release](int number) {
-        _stage->setProbe(number - 1);
-        release->setEnabled(number > 0);
-    });
-    connect(_stage, &StagePanel::probed, this, [this, release](int atom) {
-        QSignalBlocker quiet(_probe);
-        _probe->setValue(atom + 1);
-        release->setEnabled(atom >= 0);
-    });
+    _probe->setFixedWidth(82);
+    connect(_probe, &QPushButton::clicked, this, [this] { setProbe(_stage->probe() >= 0 ? -1 : centralAtom()); });
+    connect(_stage, &StagePanel::probed, this, [this](int atom) { _probe->setText(atom >= 0 ? "RELEASE" : "PROBE"); });
     shown->addWidget(_probe);
-    shown->addWidget(release);
     rule(shown);
 
     shown->addWidget(label("IMAGES"));
@@ -366,35 +353,36 @@ void Explorer::buildControls() {
 
     shown->addStretch(1);
 
-    // ---- the film
-    QHBoxLayout* bottom = row("RECORD", more);
-    bottom->addWidget(label("FILM"));
-    _timeline = new QSlider(Qt::Horizontal);
-    _timeline->setRange(0, 0);
-    _timeline->setToolTip("Review the recorded run.");
-    connect(_timeline, &QSlider::sliderMoved, this, [this](int index) {
-        if (index < 0 || index >= int(_film.size())) return;
-        _following = false;
-        _stage->setPath(_film, size_t(index), std::min(_trackFrom, size_t(index)));
-        _stage->showFrame(_film[size_t(index)]);
-    });
-    bottom->addWidget(_timeline, 1);
-    _replay = button("PLAY", "Replay the recording from the current position.");
+    // ---- the recording: the last minutes, played back like a video; LIVE is the present
+    QHBoxLayout* bottom = row("REPLAY", more);
+    _replay = button("PLAY", "Play the recording. The simulation waits meanwhile,\nand at the end of the recording it goes on live.");
     _replay->setCheckable(true);
-    _replay->setFixedWidth(64);
+    _replay->setFixedWidth(72);
     connect(_replay, &QPushButton::toggled, this, [this](bool on) { setReplaying(on); });
     bottom->addWidget(_replay);
-    _live = button("NOW", "Return to the live simulation.");
+    _timeline = new QSlider(Qt::Horizontal);
+    _timeline->setRange(0, 0);
+    _timeline->setToolTip("The last 2.5 minutes are recorded. Drag back to look at them;\nthe simulation waits meanwhile.");
+    connect(_timeline, &QSlider::sliderMoved, this, [this](int index) {
+        if (index < 0 || index >= int(_film.size())) return;
+        lookBack();
+        _stage->setPath(_film, size_t(index), std::min(_trackFrom, size_t(index)));
+        _stage->showFrame(_film[size_t(index)]);
+        showWhere();
+    });
+    bottom->addWidget(_timeline, 1);
+    _where = reading(84);
+    bottom->addWidget(_where);
+    _live = button("LIVE", "Back to the live simulation.");
     connect(_live, &QPushButton::clicked, this, [this] { backToNow(); });
     bottom->addWidget(_live);
-    QPushButton* open = button("OPEN...", "Load a saved recording, or the frames.bin of any run.");
+    QPushButton* open = button("OPEN...", "Open a saved recording, or the frames.bin of a run.");
     connect(open, &QPushButton::clicked, this, [this] {
         QString path = QFileDialog::getOpenFileName(this, "Load recording", QString(), "Frames (*.frames *.bin);;All files (*)");
         if (!path.isEmpty()) openFilm(path);
     });
     bottom->addWidget(open);
-    QPushButton* save = button("SAVE...", "Export the recording as an animated GIF with its frame file,\n"
-        "or as the frame file alone.");
+    QPushButton* save = button("SAVE...", "Save the recording as an animated GIF, or as a frame file.");
     connect(save, &QPushButton::clicked, this, [this] {
         QString path = QFileDialog::getSaveFileName(this, "Export recording", "film.gif", "Animated GIF (*.gif);;Frames (*.frames *.bin)");
         if (!path.isEmpty()) saveFilm(path);
@@ -431,8 +419,9 @@ void Explorer::drawOffScreen() {
 void Explorer::startAt(double density, double temperature, const QString& caption, const QString& file) {
     RunConfig c;
     c.name = "live";
-    c.method = "MC";   // MC until the MD package is in (was MD with the Andersen bath)
-    c.thermostat = "andersen";
+    c.method = _dynamics->isChecked() ? "MD" : "MC";
+    c.thermostat = "langevin";   // at the temperature shown, not only brought there
+    c.displacement = density < 0.05 ? 1.0 : 0.1;
     _stage->setTrackShown(false);   // until a process says otherwise
     c.cells = _playing ? _script.cells : _cells;
     c.temperature = temperature;
@@ -459,17 +448,18 @@ void Explorer::startAt(double density, double temperature, const QString& captio
     _density->setEnabled(!_hold->isChecked());
     if (_hold->isChecked()) _run->steerAtPressure(temperature, _bar->value() / Units::PRESSURE_MPA);
     _run->start();
-    if (_alongside->isChecked()) startShadow();
+    if (_dynamics->isChecked() && _alongside->isChecked()) startShadow();
     _film.clear();
     _trackFrom = 0;
     _opened = false;
     setReplaying(false);
+    _pausedToLookBack = false;
     _following = true;
     _timeline->setRange(0, 0);
+    showWhere();
     _stage->clearPath();
     _stage->newScale();
-    if (_probe->value() > int(_run->particles())) _probe->setValue(0);   // there is no such atom in the new system
-    _probe->setMaximum(int(_run->particles()));
+    if (_stage->probe() >= int(_run->particles())) setProbe(-1);   // there is no such atom in the new system
     _stage->setCaption(caption);
     _stage->diagram()->setTarget(density, temperature);
     syncSliders(density, temperature);
@@ -541,11 +531,38 @@ bool Explorer::pressureHeld() const {
     return _hold->isChecked();
 }
 
+void Explorer::setDynamics(bool dynamics) {
+    if (!dynamics && !_alongside->isChecked()) dynamics = true;   // one method stays on
+    const bool changed = dynamics != (_run && _run->config().method == "MD");
+    {
+        QSignalBlocker quiet(_dynamics);
+        _dynamics->setChecked(dynamics);
+    }
+    if (changed && !_playing) restart();
+}
+
+// the live system again from its atoms as they are, with the methods now chosen
+void Explorer::restart() {
+    if (!_run) return;
+    const double density = _run->holdsPressure() ? _run->lastFrame().sample.density : _run->wantedDensity();
+    const double temperature = _run->wantedTemperature();
+    try {
+        if (!_scratch) _scratch = std::make_unique<QTemporaryDir>();
+        const QString file = _scratch->filePath("switch.xyz");
+        writeConfiguration(file.toStdString(), _run->snapshot());
+        startAt(density, temperature, captionAt(density, temperature), file);
+    } catch (const std::exception& e) {
+        _status->setText(e.what());
+    }
+}
+
 void Explorer::setAlongside(bool alongside) {
+    if (!alongside && !_dynamics->isChecked()) alongside = true;
     {
         QSignalBlocker quiet(_alongside);
         _alongside->setChecked(alongside);
     }
+    if (!_dynamics->isChecked()) return;   // the live system is the Monte Carlo
     if (alongside && _run && !_shadow) startShadow();
     if (!alongside) {
         _shadow.reset();
@@ -602,6 +619,7 @@ void Explorer::steer(double density, double temperature) {
     _intro->happened(Intro::Event::STEERED);
     _playing = false;   // the hand takes over from the process
     if (_opened) return;
+    if (!_following) backToNow();
     _stage->setTrackShown(false);   // a state picked by hand is a point, not a path
     if (_hold->isChecked()) density = _run->lastFrame().sample.density;   // the density is not ours to set
     steerRun(density, temperature);
@@ -612,6 +630,28 @@ void Explorer::steer(double density, double temperature) {
                                         : "Select a target state.");
 }
 
+void Explorer::setProbe(int atom) {
+    _stage->setProbe(atom);
+    _probe->setText(_stage->probe() >= 0 ? "RELEASE" : "PROBE");
+}
+
+// the atom nearest the middle of the box, where it is easiest to watch
+int Explorer::centralAtom() const {
+    if (!_run) return -1;
+    const Frame& frame = _run->lastFrame();
+    const double middle = 0.5 * frame.boxLength;
+    int best = -1;
+    double nearest = 0;
+    for (size_t i = 0; i < frame.positions.size(); ++i) {
+        const double d = (frame.positions[i] - Eigen::Vector3d(middle, middle, middle)).squaredNorm();
+        if (best < 0 || d < nearest) {
+            best = int(i);
+            nearest = d;
+        }
+    }
+    return best;
+}
+
 void Explorer::setSpeed(double stepsPerSecond) {
     double x = std::log(std::clamp(stepsPerSecond, 100.0, 8000.0) / 100.0) / std::log(80.0);
     _speed->setValue(int(std::lround(100 * x)));
@@ -619,6 +659,10 @@ void Explorer::setSpeed(double stepsPerSecond) {
 
 void Explorer::setPaused(bool paused) {
     if (!_run) return;
+    if (!paused && !_following && !_opened) {   // going on means going on from the present
+        _pausedToLookBack = false;
+        backToNow();
+    }
     if (paused) _run->pause();
     else _run->resume();
     _pause->setText(paused ? "RESUME" : "PAUSE");
@@ -689,6 +733,7 @@ bool Explorer::openFilm(const QString& path) {
     _following = false;
     _timeline->setRange(0, int(_film.size()) - 1);
     _timeline->setValue(0);
+    showWhere();
     _stage->setCaption("Playback: " + QFileInfo(path).fileName());
     _stage->diagram()->clearTarget();
     _stage->setPath(_film, 0, 0);
@@ -712,6 +757,11 @@ void Explorer::backToNow() {
         _timeline->setValue(int(_film.size()) - 1);
     }
     _following = true;
+    if (_pausedToLookBack) {   // it ran before the look back: it runs again
+        _pausedToLookBack = false;
+        _pause->setChecked(false);
+    }
+    showWhere();
 }
 
 // The path starts again from the present.  The film keeps everything.
@@ -724,31 +774,68 @@ int Explorer::filmPosition() const {
     return _timeline->value();
 }
 
+// leaving the present: the simulation waits, so that the recording stays as it is
+void Explorer::lookBack() {
+    if (!_following) return;
+    _following = false;
+    if (!_opened && _run && !_pause->isChecked()) {
+        _pausedToLookBack = true;
+        _pause->setChecked(true);
+        _status->setText("Paused to look back. LIVE goes on with the simulation.");
+    }
+    _live->setEnabled(true);
+}
+
+// how far back the stage is: seconds behind the present, or the frame of a film from a file
+void Explorer::showWhere() {
+    _live->setEnabled(!_following || _opened);
+    const int index = _timeline->value(), last = int(_film.size()) - 1;
+    if (_following && !_opened) _where->setText("LIVE");
+    else if (last < 0) _where->setText("");
+    else if (_opened) _where->setText(QString("%1 / %2").arg(index + 1).arg(last + 1));
+    else _where->setText(QString("−%1 s").arg((last - index) * 0.1, 0, 'f', 1));
+}
+
 void Explorer::setReplaying(bool replaying) {
     _replaying = replaying && !_film.empty();
     if (_replaying) {
-        _following = false;
+        lookBack();
         if (_timeline->value() >= int(_film.size()) - 1) _timeline->setValue(0);   // at the end: from the top
     }
     if (_replay->isChecked() != _replaying) _replay->setChecked(_replaying);
-    _replay->setText(_replaying ? "STOP" : "PLAY");
+    _replay->setText(_replaying ? "PAUSE" : "PLAY");
+    showWhere();
 }
 
 void Explorer::tick() {
     if (!_run) return;
     ++_ticks;
 
-    // the film running forwards: twenty frames a second
-    if (_replaying && _ticks % 2 == 0 && !_film.empty()) {
+    // the recording played back as fast as it was recorded
+    if (_replaying && _ticks % 3 == 0 && !_film.empty()) {
         int index = std::min(_timeline->value() + 1, int(_film.size()) - 1);
         _timeline->setValue(index);
         _stage->setPath(_film, size_t(index), std::min(_trackFrom, size_t(index)));
         _stage->showFrame(_film[size_t(index)]);
-        if (index == int(_film.size()) - 1) setReplaying(false);
+        showWhere();
+        if (index == int(_film.size()) - 1) {
+            if (_opened) setReplaying(false);
+            else backToNow();
+        }
     }
     if (_run->state() == Run::State::FAILED) {
         _status->setText(QString::fromStdString(_run->error()));
         return;
+    }
+
+    // the rate reached, once a second: a large system may not keep up with the one asked for
+    if (_ticks % 30 == 0) {
+        const unsigned long step = _run->step();
+        const double seconds = _run->secondsRunning();
+        if (step > _rateStep && seconds > _rateSeconds)
+            _speedLabel->setText(QString("%1 steps/s").arg((step - _rateStep) / (seconds - _rateSeconds), 0, 'f', 0));
+        _rateStep = step;
+        _rateSeconds = seconds;
     }
 
     // a process being played: lead the system along its path, by the number of steps it has done
@@ -795,7 +882,7 @@ void Explorer::tick() {
 
     // the film: ten frames a second while the run goes
     const bool moving = _run->state() == Run::State::RUNNING;
-    if (_ticks % 3 == 0 && moving && !_opened && (_film.empty() || _film.back().sample.step != frame.sample.step)) {
+    if (_ticks % 3 == 0 && moving && _following && !_opened && (_film.empty() || _film.back().sample.step != frame.sample.step)) {
         _film.push_back(frame);
         if (int(_film.size()) > FILM_LENGTH) {
             _film.erase(_film.begin(), _film.begin() + FILM_LENGTH / 5);

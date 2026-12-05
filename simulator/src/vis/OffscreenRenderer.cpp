@@ -6,6 +6,7 @@
 #include <Inventor/SbViewportRegion.h>
 #include <Inventor/SoDB.h>
 #include <Inventor/SoOffscreenRenderer.h>
+#include <Inventor/actions/SoGLRenderAction.h>
 #include <Inventor/nodes/SoSeparator.h>
 #include <cstring>
 #ifdef ARGON_OFFSCREEN_QT
@@ -95,6 +96,7 @@ OffscreenRenderer::OffscreenRenderer(int width, int height) : _width(width), _he
 #endif
     _gl = new SoOffscreenRenderer(SbViewportRegion(short(OVERSAMPLE * width), short(OVERSAMPLE * height)));
     _gl->setComponents(SoOffscreenRenderer::RGB);
+    _gl->getGLRenderAction()->setTransparencyType(SoGLRenderAction::SORTED_OBJECT_BLEND);
 
     // find out now whether there is OpenGL to draw with; without it every
     // picture is the background with a note, and the rest of the window still works

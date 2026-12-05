@@ -46,12 +46,16 @@ Summary summarize(const Run& run);
 void printSummaries(std::ostream& out, const std::vector<Summary>& summaries);
 
 // Files for plotting
-void writeSamples(const std::string& path, const std::vector<Sample>& samples, unsigned int particles);
+// Comma-separated, with a line of column names under a few lines starting with #
+void writeSamples(const std::string& path, const std::vector<Sample>& samples, unsigned int particles, const std::string& about = "");
 void writeRadialDistribution(const std::string& path, const RadialDistribution& rdf);
 void writeAutocorrelation(const std::string& path, const std::vector<Sample>& samples, unsigned int maxLag);
 
 // The table of printSummaries() in a file, for reading
 void writeSummaries(const std::string& path, const std::vector<Summary>& summaries);
+
+// What every file of a results folder holds, column by column
+void writeGuide(const std::string& path);
 
 // The same table as comma-separated values with one header line
 void writeSummaryTable(const std::string& path, const std::vector<Summary>& summaries);

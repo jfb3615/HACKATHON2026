@@ -8,7 +8,7 @@ class Model;
 
 class TeamSampler {
 public:
-    TeamSampler(Model& model, double temperature);
+    TeamSampler(Model& model, double temperature, unsigned int seed);
     ~TeamSampler();
 
     double sweep(double delta);   // N tries; returns the accepted fraction

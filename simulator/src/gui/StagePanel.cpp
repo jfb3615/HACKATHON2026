@@ -372,6 +372,8 @@ void StagePanel::setProbe(int atom) {
     _trailBegun = false;
     if (_viewer) _viewer->scene().select(atom);
     if (_scene) _scene->select(atom);
+    if (_viewer) _viewer->scene().setTrail({});   // the old path goes with the old atom
+    if (_scene) _scene->setTrail({});
     if (atom < 0) _probeLine->set({});
 }
 
@@ -458,6 +460,11 @@ void StagePanel::setProbeOffered(bool offered) {
 double StagePanel::scaleBar() const {
     const MoleculeScene* scene = _viewer ? &_viewer->scene() : _scene.get();
     return scene ? MoleculeScene::roundLength(0.3405 * scene->scaleBar() * 1.0000001) : 0;
+}
+
+int StagePanel::trailShown() const {
+    const MoleculeScene* scene = _viewer ? &_viewer->scene() : _scene.get();
+    return scene ? scene->trailPieces() : 0;
 }
 
 QWidget* StagePanel::probeColumn() const {

@@ -16,12 +16,16 @@
 
 // ------------------------------------------------- the veil over the page
 
-// Dims the page and leaves one rectangle clear
+// Dims the page and leaves one rectangle clear. The veil and the card are windows of their
+// own over the page: the 3D view is a native OpenGL window, which would be drawn over them.
+constexpr Qt::WindowFlags OVER_THE_PAGE = Qt::Tool | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint | Qt::WindowDoesNotAcceptFocus;
+
 class Intro::Veil : public QWidget {
 public:
-    explicit Veil(QWidget* page) : QWidget(page) {
+    explicit Veil(QWidget* page) : QWidget(page, OVER_THE_PAGE | Qt::WindowTransparentForInput) {
         setAttribute(Qt::WA_TransparentForMouseEvents);
-        setAttribute(Qt::WA_NoSystemBackground);
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_ShowWithoutActivating);
         _pulse = new QTimer(this);
         connect(_pulse, &QTimer::timeout, this, [this] {
             _phase += 0.035;
@@ -71,7 +75,8 @@ Intro::Intro(QWidget* page, std::vector<Step> steps) : QObject(page), _page(page
     _veil = new Veil(page);
     _veil->hide();
 
-    _card = new QFrame(page);
+    _card = new QFrame(page, OVER_THE_PAGE);
+    _card->setAttribute(Qt::WA_ShowWithoutActivating);
     _card->setObjectName("introCard");
     _card->setStyleSheet("#introCard { background: #000000; border: 1px solid #343a46; }");
     _card->setFixedWidth(340);
@@ -121,16 +126,32 @@ Intro::Intro(QWidget* page, std::vector<Step> steps) : QObject(page), _page(page
     page->installEventFilter(this);
 }
 
+// the veil and the card where the page is now, and only while it can be seen
+void Intro::follow() {
+    const bool seen = _active && _page->isVisible() && !_page->window()->isMinimized();
+    if (seen) {
+        _veil->setGeometry(QRect(_page->mapToGlobal(QPoint(0, 0)), _page->size()));
+        _card->move(_page->mapToGlobal(_cardAt));
+    }
+    _veil->setVisible(seen);
+    _card->setVisible(seen);
+    if (seen) {
+        _veil->raise();
+        _card->raise();
+    }
+}
+
 void Intro::start() {
     if (_steps.empty()) return;
     _active = true;
-    _veil->setGeometry(_page->rect());
+    if (_page->window() != _watched) {
+        if (_watched) _watched->removeEventFilter(this);
+        _watched = _page->window();
+        if (_watched != _page) _watched->installEventFilter(this);
+    }
     _veil->light(QRectF(_page->rect().center(), QSizeF(1, 1)));   // the light opens from the middle
-    _veil->show();
-    _veil->raise();
     _veil->breathe(true);
-    _card->show();
-    _card->raise();
+    follow();
     show(0);
 }
 
@@ -184,12 +205,12 @@ void Intro::place() {
         at = QPoint(page.right() - card.width(), page.top());
         if (!clear.isEmpty() && QRect(at, card).intersects(clear)) at = QPoint(page.left(), page.top());
     }
-    _card->move(at);
-    _card->raise();
+    _cardAt = at;
+    follow();
 }
 
 QRect Intro::cardArea() const {
-    return _card->geometry();
+    return QRect(_cardAt, _card->size());
 }
 
 void Intro::next() {
@@ -212,9 +233,14 @@ void Intro::happened(Event event) {
 }
 
 bool Intro::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == _watched && watched != _page && _active) {   // the window moved, was resized, minimised or brought back
+        const QEvent::Type t = event->type();
+        if (t == QEvent::Move || t == QEvent::Resize || t == QEvent::WindowStateChange || t == QEvent::Show || t == QEvent::Hide) follow();
+    }
     if (watched == _page && _active) {
-        if (event->type() == QEvent::Resize) {
-            _veil->setGeometry(_page->rect());
+        if (event->type() == QEvent::Show || event->type() == QEvent::Hide || event->type() == QEvent::Move) {
+            follow();
+        } else if (event->type() == QEvent::Resize) {
             const Step& s = _steps[size_t(_step)];
             _move->stop();
             _veil->light(QRectF(s.where ? s.where() : _page->rect()));

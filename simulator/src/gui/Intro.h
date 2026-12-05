@@ -2,6 +2,7 @@
 #ifndef INTRO_H
 #define INTRO_H
 #include <QObject>
+#include <QPoint>
 #include <QRect>
 #include <QString>
 #include <functional>
@@ -54,6 +55,7 @@ private:
     class Veil;
     void show(int step);
     void place();
+    void follow();
 
     QWidget* _page;
     std::vector<Step> _steps;
@@ -62,6 +64,8 @@ private:
     int _step = 0;
     Veil* _veil;
     QWidget* _card;
+    QPoint _cardAt;                // in the page's coordinates
+    QWidget* _watched = nullptr;   // the window the page is in
     QLabel* _count;
     QLabel* _title;
     QLabel* _text;

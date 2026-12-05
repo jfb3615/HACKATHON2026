@@ -17,7 +17,7 @@ const RunConfig& checked(const RunConfig& config) {
 // The system of a run: on the lattice, at random, or as an earlier run left it
 std::unique_ptr<System> prepare(const RunConfig& config) {
     config.validate();
-    auto system = std::make_unique<System>(config.cells, config.density, config.temperature, config.seed, config.cutoff,
+    auto system = std::make_unique<System>(config.cells, config.density, config.temperature, config.seed,
                                            config.start == "random" ? System::Start::RANDOM : System::Start::FCC);
     if (config.startFile.empty()) return system;
 

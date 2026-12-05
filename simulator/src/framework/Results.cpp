@@ -232,15 +232,16 @@ void writeConfiguration(const std::string& path, const Snapshot& snapshot) {
     }
 }
 
-void writeSamples(const std::string& path, const std::vector<Sample>& samples, unsigned int particles) {
+void writeSamples(const std::string& path, const std::vector<Sample>& samples, unsigned int particles, const std::string& about) {
     std::ofstream out(path);
     if (!out) throw std::runtime_error("cannot write " + path);
     const double n = particles;
-    out << "# step time production T K/N Phi/N (K+Phi)/N U/N P_model P acceptance step_size density T_wanted order "
-           "neighbours\n";
+    out << "# " << (about.empty() ? "time series" : about) << "\n"
+        << "# Lennard-Jones units, energies per atom. Average only the rows with production = 1. The columns are in README.txt\n"
+        << "step,time,production,T,K,Phi_model,E_model,U,P_model,P,acceptance,step_size,density,T_set,Q6,neighbours\n";
     char line[400];
     for (const Sample& s : samples) {
-        std::snprintf(line, sizeof line, "%lu %.6f %d %.8f %.8f %.8f %.10f %.8f %.8f %.8f %.4f %.6g %.6f %.6f %.5f %.3f\n", s.step, s.time,
+        std::snprintf(line, sizeof line, "%lu,%.6f,%d,%.8f,%.8f,%.8f,%.10f,%.8f,%.8f,%.8f,%.4f,%.6g,%.6f,%.6f,%.5f,%.3f\n", s.step, s.time,
                       s.production ? 1 : 0, s.temperature, s.kinetic / n, s.potential / n, (s.kinetic + s.potential) / n,
                       1.5 * s.temperature + (s.potential + s.energyCorrection) / n, s.pressure,
                       s.pressure + s.pressureCorrection,
@@ -252,10 +253,10 @@ void writeSamples(const std::string& path, const std::vector<Sample>& samples, u
 void writeRadialDistribution(const std::string& path, const RadialDistribution& rdf) {
     std::ofstream out(path);
     if (!out) throw std::runtime_error("cannot write " + path);
-    out << "# g(r) from " << rdf.configurations() << " configurations\n# r g\n";
+    out << "# g(r) from " << rdf.configurations() << " configurations; r in sigma, out to half the box\nr,g\n";
     char line[80];
     for (unsigned int bin = 0; bin < rdf.bins(); ++bin) {
-        std::snprintf(line, sizeof line, "%.5f %.6f\n", rdf.r(bin), rdf.g(bin));
+        std::snprintf(line, sizeof line, "%.5f,%.6f\n", rdf.r(bin), rdf.g(bin));
         out << line;
     }
 }
@@ -272,13 +273,87 @@ void writeAutocorrelation(const std::string& path, const std::vector<Sample>& sa
         potential.push_back(s.potential);
     }
     unsigned long spacing = potential.size() > 1 ? second - first : 1;
-    out << "# autocorrelation of the potential energy in production\n# lag(steps) C\n";
+    out << "# autocorrelation of the potential energy in production; lag in steps (MD) or sweeps (MC)\nlag,C\n";
     std::vector<double> c = Statistics::autocorrelation(potential, maxLag);
     char line[80];
     for (size_t k = 0; k < c.size(); ++k) {
-        std::snprintf(line, sizeof line, "%lu %.6f\n", k * spacing, c[k]);
+        std::snprintf(line, sizeof line, "%lu,%.6f\n", k * spacing, c[k]);
         out << line;
     }
+}
+
+void writeGuide(const std::string& path) {
+    std::ofstream out(path);
+    if (!out) throw std::runtime_error("cannot write " + path);
+    out << R"(Results of argon simulations
+
+All numbers are in Lennard-Jones units. For argon, sigma = 3.405 A, epsilon/k_B = 119.8 K,
+t0 = sigma sqrt(m/epsilon) = 2.15 ps and epsilon/sigma^3 = 41.9 MPa. Energies are per atom.
+The simulated potential is Lennard-Jones cut at 2.5 sigma and shifted to 0 there (the Model package).
+Values called "model" are for that potential. The others undo the shift pair by pair and add
+the standard tail corrections (g(r) = 1 beyond the cutoff), which estimates the full Lennard-Jones
+system; compare those with experiments and tables. The phase diagram drawn in the program is
+that of full Lennard-Jones. The cut system has a slightly lower critical point, and close to it
+the tail corrections are only approximate.
+
+In this folder
+  summary.csv    one line per run: averages over production, each with its error (_err)
+  summary.txt    the same table to read, with kelvin, kJ/mol and MPa as well
+  runs.cfg       all the runs; "argonbatch runs.cfg" runs them again
+  one folder per run:
+    run.cfg              this run alone, to repeat it
+    series.csv           the observables every few steps
+    rdf.csv              the pair correlation function g(r)
+    autocorrelation.csv  of the potential energy in production
+    final.xyz            the atoms at the end, positions and velocities (extended XYZ: OVITO, VMD, ASE)
+    frames.bin           the recorded film of a process; "argondata FOLDER --xyz film.xyz" makes an
+                         XYZ film of it, "animate FOLDER/frames.bin film.gif" a GIF
+
+series.csv
+  step         MD steps or MC sweeps
+  time         MD: time in t0.  MC: the number of sweeps
+  production   0 in the warm-up, 1 in production; average only the rows with 1
+  T            temperature. MD: from the kinetic energy.  MC: the temperature set
+  K            kinetic energy
+  Phi_model    potential energy of the model (cut and shifted at 2.5 sigma, no tail)
+  E_model      K + Phi_model; in MD without a heat bath it stays nearly constant
+  U            internal energy of full Lennard-Jones: 3/2 T + Phi_model + shift + tail
+  P_model      pressure of the model
+  P            pressure of full Lennard-Jones (with the tail)
+  acceptance   MC: accepted fraction of moves; -1 for MD
+  step_size    MD: the time step.  MC: the largest displacement
+  density      rho* = N sigma^3 / V at that moment (changes at constant pressure)
+  T_set        the temperature asked for at that moment (changes in a process)
+  Q6           bond order: 1 for a perfect fcc crystal, near 0 for a fluid
+  neighbours   mean number of atoms within 2.5 sigma of an atom
+
+rdf.csv: r (sigma) and g(r). autocorrelation.csv: lag (steps or sweeps) and C, normalised to C(0) = 1.
+
+summary.csv
+  name, method, atoms        the run
+  T_set, rho                 the state asked for; process = 1 if it moved during production
+  T                          mean temperature (MC: the one set, error 0)
+  U, P, Phi                  full Lennard-Jones: internal energy, pressure, potential energy
+  P_model                    pressure of the model
+  Cv                         heat capacity C_V/(N k_B), from fluctuations
+  U_rdf, P_rdf               U and P from g(r), a check on the direct averages
+  tau                        correlation time of the potential energy, in steps or sweeps
+  acceptance, step_size      as in series.csv
+  E_drift, E_scatter         MD at constant energy: change and scatter of E_model over production
+  samples, seconds           production samples behind the averages, and the time the run took
+  dPdT                       MC: (dP/dT) at constant volume, from fluctuations
+  T_kelvin, U_kJ_per_mol, P_MPa, Cv_J_per_mol_K   the same in units for argon
+The errors come from block averages, so they allow for correlated samples.
+Runs with process = 1 average over a path, not one state.
+
+Reading the files
+  Python:  import pandas as pd
+           s = pd.read_csv("liquid-md/series.csv", comment="#")
+           s[s.production == 1]["T"].mean()
+  gnuplot: set datafile separator ","
+           plot "liquid-md/series.csv" using "time":"T" with lines
+  Excel, Numbers, LibreOffice: open the .csv files directly.
+)";
 }
 
 std::vector<Summary> writeResults(const std::string& folder, const std::vector<const Run*>& runs) {
@@ -293,9 +368,14 @@ std::vector<Summary> writeResults(const std::string& folder, const std::vector<c
         if (samples.empty()) continue;
         fs::path where = fs::path(folder) / run->config().name;
         fs::create_directories(where);
-        writeSamples((where / "series.dat").string(), samples, run->particles());
-        writeRadialDistribution((where / "rdf.dat").string(), run->radialDistribution());
-        writeAutocorrelation((where / "autocorrelation.dat").string(), samples, 2000);
+        const RunConfig& c = run->config();
+        char about[200];
+        std::snprintf(about, sizeof about, "run %s: %s, N = %u, T* = %g, rho* = %g%s", c.name.c_str(), c.method.c_str(), run->particles(),
+                      c.temperature, c.density, c.process() ? ", a process (the state moves in production)" : "");
+        writeSamples((where / "series.csv").string(), samples, run->particles(), about);
+        writeRadialDistribution((where / "rdf.csv").string(), run->radialDistribution());
+        writeAutocorrelation((where / "autocorrelation.csv").string(), samples, 2000);
+        writeConfigFile((where / "run.cfg").string(), {c});
         writeConfiguration((where / "final.xyz").string(), run->snapshot());
         if (run->frameCount() > 0) writeFrames((where / "frames.bin").string(), run->frames());
         summaries.push_back(summarize(*run));
@@ -303,5 +383,6 @@ std::vector<Summary> writeResults(const std::string& folder, const std::vector<c
     writeConfigFile((fs::path(folder) / "runs.cfg").string(), configs);
     writeSummaries((fs::path(folder) / "summary.txt").string(), summaries);
     writeSummaryTable((fs::path(folder) / "summary.csv").string(), summaries);
+    writeGuide((fs::path(folder) / "README.txt").string());
     return summaries;
 }

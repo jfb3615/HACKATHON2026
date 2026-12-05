@@ -104,16 +104,14 @@ struct ProbeFactory {
     }
 };
 
-// MD runs go to MC until the MD package is in; then set this to true
-static const bool MD_IN = false;
-// Metropolis seeds itself from random_device, so MC runs can't be repeated yet
-static const bool MC_SEEDED = false;
+static const bool MD_IN = true;
+static const bool MC_SEEDED = true;
 
 static RunConfig small(const std::string& method, unsigned long warmup, unsigned long production) {
     RunConfig c;
     c.name = "test";
     c.method = method == "MD" && !MD_IN ? "MC" : method;
-    c.cells = 2;
+    c.cells = 3;
     c.warmup = warmup;
     c.production = production;
     c.sampleEvery = 10;
@@ -176,7 +174,7 @@ int main() {
         for (size_t i = 0; i < back.size() && i < six.size(); ++i) {
             const RunConfig &a = six[i], &b = back[i];
             CHECK(a.name == b.name && a.method == b.method && a.start == b.start);
-            CHECK(a.temperature == b.temperature && a.density == b.density && a.cutoff == b.cutoff);
+            CHECK(a.temperature == b.temperature && a.density == b.density);
             CHECK(a.cells == b.cells && a.seed == b.seed && a.warmup == b.warmup && a.production == b.production);
             CHECK(a.sampleEvery == b.sampleEvery && a.rdfEvery == b.rdfEvery && a.rdfMax == b.rdfMax && a.rdfBin == b.rdfBin);
             if (a.method == "MD") CHECK(a.timeStep == b.timeStep && a.rescaleEvery == b.rescaleEvery);
@@ -205,6 +203,8 @@ int main() {
         CHECK(message("[a]\ntemperature = -1\n") == "run 'a': temperature must be positive");
         CHECK(message("[a]\nstart = cubic\n") == "run 'a': start must be fcc or random");
         CHECK(message("[a]\nproduction = 0\n") == "run 'a': production must be at least 1");
+        CHECK(message("[a]\ncutoff = 3\n") == "line 2: cutoff is fixed at 2.5 sigma by Model");
+        CHECK(message("[a]\ncutoff = 2.5\n") == "no error");   // an older file that names it
         CHECK_THROWS(readConfigFile("/no/such/file.cfg"), std::runtime_error);
     }
 
@@ -235,7 +235,7 @@ int main() {
         SimulationFactory standard = SimulationFactory::standard();
         CHECK(standard.knows("MD") && standard.knows("MC") && !standard.knows("PROBE"));
         CHECK(standard.methods().size() == 2);
-        System system(2, 0.8, 1.0);
+        System system(3, 0.8, 1.0);
         RunConfig c = small("MD", 10, 10);
         if (MD_IN) CHECK(standard.create(system, c)->method() == "MD");
         c.method = "MC";
@@ -258,8 +258,8 @@ int main() {
         auto witness = std::make_shared<Witness>();
         run.addObserver(witness, 7);
         CHECK(run.state() == Run::State::READY && run.step() == 0 && !run.ended());
-        CHECK(run.particles() == 32 && run.config().name == "test");
-        CHECK(run.snapshot().positions.size() == 32);   // the starting positions can be shown before the run
+        CHECK(run.particles() == 108 && run.config().name == "test");
+        CHECK(run.snapshot().positions.size() == 108);   // the starting positions can be shown before the run
 
         run.start();
         run.wait();
@@ -285,12 +285,12 @@ int main() {
         for (size_t i = 0; every7 && i < witness->steps.size(); ++i)
             every7 = witness->steps[i] == 7 * i && witness->production[i] == (7 * i > 30);
         CHECK(every7);
-        CHECK(witness->particles == 32);
+        CHECK(witness->particles == 108);
 
         // g(r) every 20 steps, production only: 40, 60, 80, 100
         CHECK(run.radialDistribution().configurations() == 4);
         Snapshot snapshot = run.snapshot();
-        CHECK(snapshot.step == 100 && snapshot.production && snapshot.positions.size() == 32);
+        CHECK(snapshot.step == 100 && snapshot.production && snapshot.positions.size() == 108);
         CHECK_CLOSE(snapshot.boxLength, run.boxLength(), 1e-15);
 
         // an observer added with addObserver is read like this
@@ -681,7 +681,7 @@ int main() {
         quiet.start();
         quiet.wait();
         Frame now = quiet.lastFrame();
-        CHECK(quiet.frameCount() == 0 && now.atoms() == 32 && now.speed2.size() == 32 && now.neighbours.size() == 32);
+        CHECK(quiet.frameCount() == 0 && now.atoms() == 108 && now.speed2.size() == 108 && now.neighbours.size() == 108);
         CHECK(now.travel.empty() && now.sample.step == 150);
     }
 
@@ -791,15 +791,15 @@ int main() {
     {
         namespace fs = std::filesystem;
         // the keys in a file, written and read back
-        std::istringstream text("[held]\nthermostat = andersen\ncollisions = 2.5\npressure = 0.5\nstartfile = some/final.xyz\n");
+        std::istringstream text("[held]\nthermostat = langevin\nfriction = 2.5\npressure = 0.5\nstartfile = some/final.xyz\n");
         RunConfig held = readConfig(text)[0];
-        CHECK(held.thermostat == "andersen" && held.collisions == 2.5 && held.barostat && held.pressure == 0.5 && held.startFile == "some/final.xyz");
+        CHECK(held.thermostat == "langevin" && held.friction == 2.5 && held.barostat && held.pressure == 0.5 && held.startFile == "some/final.xyz");
         CHECK(held.canonical() && !RunConfig().canonical() && !RunConfig().barostat);
         std::ostringstream out;
         writeConfig(out, {held});
         std::istringstream again(out.str());
         RunConfig back = readConfig(again)[0];
-        CHECK(back.thermostat == "andersen" && back.collisions == 2.5 && back.barostat && back.pressure == 0.5 && back.startFile == held.startFile);
+        CHECK(back.thermostat == "langevin" && back.friction == 2.5 && back.barostat && back.pressure == 0.5 && back.startFile == held.startFile);
         RunConfig wrong = small("MD", 10, 10);
         wrong.thermostat = "magic";
         CHECK_THROWS(wrong.validate(), std::invalid_argument);
@@ -811,10 +811,10 @@ int main() {
 
         // a liquid let go at a pressure above its own
         RunConfig c = small("MD", 3000, 30000);
-        c.cells = 3;
+        c.cells = 4;            // the box shrinks: 108 atoms would come below two cutoffs
         c.temperature = 1.0;
         c.density = 0.80;       // P* is about 1 here
-        c.thermostat = "andersen";
+        c.thermostat = "langevin";
         c.barostat = true;
         c.pressure = 2.0;
         Run squeezed(c, SimulationFactory::standard());
@@ -847,7 +847,7 @@ int main() {
         live.cells = 3;
         live.temperature = 1.0;
         live.density = 0.80;
-        live.thermostat = "andersen";
+        live.thermostat = "langevin";
         live.endless = true;
         Run going(live, SimulationFactory::standard());
         going.start();
@@ -883,12 +883,12 @@ int main() {
         two.wait();
         CHECK(two.state() == Run::State::FINISHED);
         // into a denser box: the arrangement is kept, the box is the run's own
-        second.density = 0.90;
+        second.density = 0.85;
         Run denser(second, SimulationFactory::standard());
-        CHECK_CLOSE(denser.snapshot().boxLength, std::cbrt(108 / 0.90), 1e-9);
-        CHECK((denser.snapshot().positions[17] - ended.positions[17] * std::cbrt(first.density / 0.90)).norm() < 1e-6);
+        CHECK_CLOSE(denser.snapshot().boxLength, std::cbrt(108 / 0.85), 1e-9);
+        CHECK((denser.snapshot().positions[17] - ended.positions[17] * std::cbrt(first.density / 0.85)).norm() < 1e-6);
         // the wrong number of atoms, or no file
-        second.cells = 2;
+        second.cells = 4;
         CHECK_THROWS(Run(second, SimulationFactory::standard()), std::invalid_argument);
         second.cells = 3;
         second.startFile = "/no/such/final.xyz";
@@ -941,9 +941,9 @@ int main() {
         namespace fs = std::filesystem;
         fs::path folder = fs::temp_directory_path() / "argon_test_framework";
         fs::create_directories(folder);
-        writeSamples((folder / "series.dat").string(), manager.run(0).samples(), 108);
-        writeRadialDistribution((folder / "rdf.dat").string(), manager.run(1).radialDistribution());
-        writeAutocorrelation((folder / "autocorrelation.dat").string(), manager.run(1).samples(), 50);
+        writeSamples((folder / "series.csv").string(), manager.run(0).samples(), 108);
+        writeRadialDistribution((folder / "rdf.csv").string(), manager.run(1).radialDistribution());
+        writeAutocorrelation((folder / "autocorrelation.csv").string(), manager.run(1).samples(), 50);
         writeSummaries((folder / "summary.txt").string(), {a, b});
         writeConfigFile((folder / "runs.cfg").string(), {md, mc});
         auto lines = [](const fs::path& path) {
@@ -953,9 +953,9 @@ int main() {
             while (std::getline(in, line)) ++n;
             return n;
         };
-        CHECK(lines(folder / "series.dat") == 601 + 1);
-        CHECK(lines(folder / "rdf.dat") == int(manager.run(1).radialDistribution().bins()) + 2);
-        CHECK(lines(folder / "autocorrelation.dat") == 51 + 2);
+        CHECK(lines(folder / "series.csv") == 601 + 3);   // two comment lines and the names
+        CHECK(lines(folder / "rdf.csv") == int(manager.run(1).radialDistribution().bins()) + 2);
+        CHECK(lines(folder / "autocorrelation.csv") == 51 + 2);
         CHECK(lines(folder / "summary.txt") > 10);
         CHECK(readConfigFile((folder / "runs.cfg").string()).size() == 2);
         CHECK_THROWS(writeSummaries("/no/such/folder/summary.txt", {a}), std::runtime_error);
@@ -966,19 +966,19 @@ int main() {
         fs::remove_all(set);
         std::vector<Summary> written = writeResults(set.string(), {&manager.run(0), &manager.run(1)});
         CHECK(written.size() == 2 && written[0].config.name == "md");
-        for (const char* name : {"summary.txt", "summary.csv", "runs.cfg", "md/series.dat", "md/rdf.dat", "md/autocorrelation.dat",
-                                 "md/final.xyz", "mc/series.dat", "mc/final.xyz"})
+        for (const char* name : {"summary.txt", "summary.csv", "runs.cfg", "README.txt", "md/series.csv", "md/rdf.csv",
+                                 "md/autocorrelation.csv", "md/final.xyz", "md/run.cfg", "mc/series.csv", "mc/final.xyz", "mc/run.cfg"})
             CHECK(fs::exists(set / name));
         CHECK(!fs::exists(set / "md" / "frames.bin"));   // neither run recorded frames
 
         // --- and reading it back.  The time series, by the names of its columns:
-        Table series = readTable((set / "md" / "series.dat").string());
+        Table series = readTable((set / "md" / "series.csv").string());
         std::vector<Sample> samples = manager.run(0).samples();
         CHECK(series.rows() == 601 && series.names().size() == 16 && series.columns().size() == 16);
-        CHECK(series.has("U/N") && series.has("T_wanted") && !series.has("nothing"));
+        CHECK(series.has("U") && series.has("Phi_model") && series.has("T_set") && !series.has("nothing"));
         CHECK(series["step"].back() == double(samples.back().step));
         CHECK_CLOSE(series["T"][300], samples[300].temperature, 1e-8);
-        CHECK_CLOSE(series["Phi/N"][300], samples[300].potential / 108, 1e-8);
+        CHECK_CLOSE(series["Phi_model"][300], samples[300].potential / 108, 1e-8);
         std::vector<double> measured = series.where("production", "T");
         CHECK(measured.size() == 400);
         CHECK_CLOSE(Statistics::mean(measured), a.temperature.value, 1e-7);
@@ -989,11 +989,22 @@ int main() {
             CHECK(std::string(e.what()).find("P_model") != std::string::npos);
         }
 
-        Table g = readTable((set / "mc" / "rdf.dat").string());
+        Table g = readTable((set / "mc" / "rdf.csv").string());
         CHECK(g.rows() == manager.run(1).radialDistribution().bins() && g.names() == std::vector<std::string>({"r", "g"}));
         CHECK_CLOSE(g["g"][g.rows() / 2], manager.run(1).radialDistribution().g(static_cast<unsigned int>(g.rows() / 2)), 1e-6);
-        Table lags = readTable((set / "mc" / "autocorrelation.dat").string());
+        Table lags = readTable((set / "mc" / "autocorrelation.csv").string());
         CHECK(lags.names().size() == 2 && lags["C"].front() == 1.0);
+
+        // a run folder is enough to repeat the run, and README.txt names every column of series.csv
+        std::vector<RunConfig> again = readConfigFile((set / "md" / "run.cfg").string());
+        CHECK(again.size() == 1 && again[0].name == "md" && again[0].seed == manager.run(0).config().seed);
+        {
+            std::ifstream in(set / "README.txt");
+            const std::string guide((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            bool named = true;
+            for (const std::string& name : series.names()) named = named && guide.find("  " + name + " ") != std::string::npos;
+            CHECK(named);
+        }
 
         // the table of results
         std::vector<Record> records = readSummaryTable((set / "summary.csv").string());

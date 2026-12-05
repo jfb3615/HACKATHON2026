@@ -1,8 +1,8 @@
 // Tests of the post-processing: g(r) on configurations where it is known
 #include "Check.h"
 #include "MonteCarlo.h"
+#include "MolecularDynamics.h"
 #include "RadialDistribution.h"
-#include "MonteCarlo.h"
 #include "Statistics.h"
 #include "Structure.h"
 #include <cmath>
@@ -36,12 +36,13 @@ int main() {
 
     section("g(r) = 1 for atoms that ignore each other");
     {
-        // many dilute random configurations: nothing is correlated
+        // many dilute random configurations: nothing is correlated beyond the
+        // 0.9 sigma that the random start keeps free
         RadialDistribution rdf(5.0, 0.05);
         const unsigned int configurations = 300, n = 108;
         const double volume = n / 0.01;
         for (unsigned int seed = 1; seed <= configurations; ++seed)
-            rdf.add(System(3, 0.01, 1.0, seed, 3.0, System::Start::RANDOM));
+            rdf.add(System(3, 0.01, 1.0, seed, System::Start::RANDOM));
         double worst = 0, sum = 0;
         int count = 0;
         for (unsigned int bin = 0; bin < rdf.bins(); ++bin) {
@@ -55,14 +56,14 @@ int main() {
         std::printf("  r > 1.5: mean g = %.4f, worst bin %.1f standard deviations from 1\n", sum / count, worst);
         CHECK_CLOSE(sum / count, 1.0, 0.01);
         CHECK(worst < 4.5);
-        // (Model's random start keeps no distance free, so small r isn't empty)
+        CHECK(rdf.g(5) == 0);   // r = 0.275, inside the excluded 0.9
     }
 
     section("energy and pressure from g(r) against the direct sums");
     {
         // a liquid sampled by Monte Carlo; both ways use the same configurations
         const double T = 0.9;
-        System system(3, 0.8, T, 7, 2.5);
+        System system(3, 0.8, T, 7);
         MonteCarlo mc(system, T, 0.1, 7);
         for (int i = 0; i < 400; ++i) mc.advance(Simulation::Phase::WARMUP);
         // out to the cutoff only, so that both ways use the same tail
@@ -129,9 +130,9 @@ int main() {
         double order[3], neighbours[3];
         const double density[3] = {0.98, 0.82, 0.0029}, temperature[3] = {0.584, 0.751, 0.835};
         for (int k = 0; k < 3; ++k) {
-            System system(4, density[k], temperature[k], 1, 3.0, k == 2 ? System::Start::RANDOM : System::Start::FCC);
-            MonteCarlo mc(system, temperature[k], 0.1);   // MD until the MD package is in
-            for (int i = 0; i < 2000; ++i) mc.advance(Simulation::Phase::WARMUP);
+            System system(4, density[k], temperature[k], 1, k == 2 ? System::Start::RANDOM : System::Start::FCC);
+            MolecularDynamics md(system, 0.004, temperature[k]);
+            for (int i = 0; i < 5000; ++i) md.advance(Simulation::Phase::WARMUP);
             order[k] = Structure::bondOrder(system);
             neighbours[k] = Structure::neighbours(system);
         }

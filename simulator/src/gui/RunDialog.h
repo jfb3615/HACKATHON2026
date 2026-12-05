@@ -39,7 +39,6 @@ private:
     QDoubleSpinBox* _temperature;
     QDoubleSpinBox* _density;
     QComboBox* _atoms;
-    QDoubleSpinBox* _cutoff;
     QComboBox* _start;
     QSpinBox* _seed;
     QSpinBox* _warmup;

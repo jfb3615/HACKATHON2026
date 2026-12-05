@@ -3,8 +3,8 @@
 #include <cmath>
 #include <stdexcept>
 
-MonteCarlo::MonteCarlo(System& system, double temperature, double displacement, unsigned int)
-    : _system(system), _temperature(temperature), _displacement(displacement) {
+MonteCarlo::MonteCarlo(System& system, double temperature, double displacement, unsigned int seed)
+    : _system(system), _temperature(temperature), _displacement(displacement), _seed(seed) {
     if (!(temperature > 0)) throw std::invalid_argument("MonteCarlo: the temperature must be positive");
     if (!(displacement > 0)) throw std::invalid_argument("MonteCarlo: the displacement must be positive");
     _displacement = std::min(_displacement, 0.5 * _system.boxLength());
@@ -14,7 +14,7 @@ MonteCarlo::MonteCarlo(System& system, double temperature, double displacement, 
 
 // a new sampler for a new Model (after setDensity) or a new temperature
 void MonteCarlo::connect() {
-    _sampler = std::make_unique<TeamSampler>(_system.model(), _temperature);
+    _sampler = std::make_unique<TeamSampler>(_system.model(), _temperature, _seed + 1000003u * _connections++);
     _generation = _system.generation();
 }
 

@@ -1,7 +1,8 @@
 #include "TeamSampler.h"
 #include "Metropolis.h"
 
-TeamSampler::TeamSampler(Model& model, double temperature) : _metropolis(std::make_unique<Metropolis>(model, temperature)) {}
+TeamSampler::TeamSampler(Model& model, double temperature, unsigned int seed)
+    : _metropolis(std::make_unique<Metropolis>(model, temperature, seed)) {}
 
 TeamSampler::~TeamSampler() = default;
 

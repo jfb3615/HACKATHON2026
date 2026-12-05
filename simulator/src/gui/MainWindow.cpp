@@ -102,20 +102,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
     auto of = [this](QWidget* widget) { return QRect(widget->mapTo(this, QPoint(0, 0)), widget->size()).adjusted(-4, -4, 4, 4); };
     auto ofAction = [this, of](QAction* action) { return of(_bar->widgetForAction(action)); };
     _benchIntro = new Intro(this, {
-        {"Run list", "ADD places runs on the list: the three handout state points with both methods, six phase-transition "
-                     "scenarios, a single configured run, or a configuration file.",
+        {"Runs", "ADD puts runs on the list: the handout states, the processes, one run or a configuration file.",
          "", Intro::Event::NONE, [=, this] { return of(_addButton); }},
-        {"Execution", "START queues every run. Each run computes in a thread of its own; PARALLEL RUNS limits how many at once. "
-                      "PAUSE, STOP and REMOVE act while the others continue.",
+        {"Execution", "START runs the list, one thread per run. PARALLEL RUNS sets how many at once.",
          "", Intro::Event::NONE, [=, this] { return ofAction(_startAction).united(ofAction(_removeAction)); }},
-        {"Status", "One row per run: its state point, state, progress and rate. "
-                   "Select a row to inspect that run.",
+        {"Status", "One row per run. Select a row to inspect it.",
          "", Intro::Event::NONE, [=, this] { return of(_table); }},
-        {"Analysis", "TIME SERIES and AUTOCORRELATION show the selected run, G(R) all runs together. PROCESS replays a recorded "
-                     "scenario. RESULTS lists the averages with their errors.",
+        {"Analysis", "Time series, autocorrelation and g(r). PROCESS replays a process, RESULTS gives the averages with errors.",
          "", Intro::Event::NONE, [=, this] { return of(_tabs); }},
-        {"Export", "FILE exports all measurements to a folder (summary.csv and the data of every run) and saves the run list "
-                   "as a configuration file. F1 reopens this briefing.",
+        {"Export", "FILE saves all the data and the run list. F1 shows this again.",
          "", Intro::Event::NONE, [=, this] { return of(_fileButton); }},
     });
     QShortcut* again = new QShortcut(QKeySequence(Qt::Key_F1), splitter);
@@ -192,7 +187,7 @@ void MainWindow::buildToolBar() {
     QMenu* file = menu("FILE", "Save the run list or export the measurements.");
     file->addAction("SAVE RUN LIST...", this, &MainWindow::saveConfig)->setToolTip("Write the run list to a configuration file.");
     file->addAction("EXPORT RESULTS...", this, &MainWindow::saveResults)
-        ->setToolTip("Write all measurements to a folder:\nsummary.csv and, per run, series.dat, rdf.dat, final.xyz, frames.bin.");
+        ->setToolTip("Write all measurements to a folder:\nsummary.csv, a README.txt on every column and, per run,\nseries.csv, rdf.csv, final.xyz, frames.bin and its own run.cfg.");
     file->setToolTipsVisible(true);
     QWidget* gap = new QWidget;
     gap->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);

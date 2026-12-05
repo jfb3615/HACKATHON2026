@@ -2,6 +2,7 @@
 #include "Model/Model.h"
 #include <cmath>
 #include <numbers>
+#include <random>
 #include <stdexcept>
 #include <string>
 
@@ -16,29 +17,54 @@ Eigen::Vector3d folded(const Eigen::Vector3d& r, double L) {
     return {fold(r[0], L), fold(r[1], L), fold(r[2], L)};
 }
 
+// Moves atom k of the Model to sites[k]. A site can be exactly where one of Model's own
+// lattice atoms still sits (r = 0, U infinite), so all go a little aside first.
+void placeAll(Model& model, const std::vector<Eigen::Vector3d>& sites) {
+    const Eigen::Vector3d aside(0.0123, 0.0456, 0.0789);
+    for (size_t k = 0; k < sites.size(); ++k) model.move(k, sites[k] + aside - model.getX(k));
+    for (size_t k = 0; k < sites.size(); ++k) model.move(k, -aside);
+}
+
 }   // namespace
 
-System::System(unsigned int nCells, double density, double temperature, unsigned int seed, double, Start start)
+System::System(unsigned int nCells, double density, double temperature, unsigned int seed, Start start)
     : _n(4 * nCells * nCells * nCells), _seed(seed) {
     if (nCells == 0) throw std::invalid_argument("System: nCells must be at least 1");
     if (!(density > 0)) throw std::invalid_argument("System: the density must be positive");
     if (!(temperature > 0)) throw std::invalid_argument("System: the temperature must be positive");
 
-    // Model starts at random places (with its own Maxwell-Boltzmann velocities)
+    // Model has its own start (and Maxwell-Boltzmann velocities); the atoms are moved to ours
     _model = std::make_unique<Model>(size_t(_n), density, temperature, int(seed));
+    const double L = boxLength();
+    std::vector<Vector> sites;
     if (start == Start::FCC) {
         static const double BASIS[4][3] = {{0.0, 0.0, 0.0}, {0.5, 0.5, 0.0}, {0.5, 0.0, 0.5}, {0.0, 0.5, 0.5}};
-        const double a = boxLength() / nCells;
-        unsigned int k = 0;
+        const double a = L / nCells;
         for (unsigned int ix = 0; ix < nCells; ++ix)
             for (unsigned int iy = 0; iy < nCells; ++iy)
                 for (unsigned int iz = 0; iz < nCells; ++iz)
-                    for (const double* b : BASIS) {
-                        const Vector site((ix + b[0] + 0.25) * a, (iy + b[1] + 0.25) * a, (iz + b[2] + 0.25) * a);
-                        _model->move(k, site - _model->getX(k));
-                        ++k;
+                    for (const double* b : BASIS) sites.emplace_back((ix + b[0] + 0.25) * a, (iy + b[1] + 0.25) * a, (iz + b[2] + 0.25) * a);
+    } else {
+        // random, none closer than 0.9 sigma to another (a gas only)
+        const double CLOSEST2 = 0.9 * 0.9;
+        std::mt19937_64 engine(seed + 7919u);
+        std::uniform_real_distribution<double> uniform(0.0, L);
+        for (unsigned int i = 0; i < _n; ++i) {
+            bool placed = false;
+            for (int t = 0; t < 10000 && !placed; ++t) {
+                const Vector p(uniform(engine), uniform(engine), uniform(engine));
+                placed = true;
+                for (const Vector& q : sites)
+                    if (minimumImage(p - q).squaredNorm() < CLOSEST2) {
+                        placed = false;
+                        break;
                     }
+                if (placed) sites.push_back(p);
+            }
+            if (!placed) throw std::runtime_error("System: a random start does not fit at this density, use the FCC start");
+        }
     }
+    placeAll(*_model, sites);
     _stale = true;
 
     // no net momentum, exact temperature
@@ -161,10 +187,10 @@ long System::pairsInRange() const {
     return pairs;
 }
 
-// beyond the cutoff with g(r) = 1; no shift to undo, Model doesn't shift
+// Model shifts each pair inside the cutoff by -u(rc): add that back, then the tail beyond with g(r) = 1
 double System::energyCorrection() const {
     const double rc3 = 1.0 / (CUTOFF * CUTOFF * CUTOFF), rc9 = rc3 * rc3 * rc3;
-    return 8.0 / 3.0 * std::numbers::pi * _n * density() * (rc9 / 3.0 - rc3);
+    return pairsInRange() * pairPotential(CUTOFF) + 8.0 / 3.0 * std::numbers::pi * _n * density() * (rc9 / 3.0 - rc3);
 }
 
 double System::virialCorrection() const {
@@ -185,11 +211,12 @@ void System::setDensity(double density) {
     if (!(density > 0)) throw std::invalid_argument("System: the density must be positive");
     const std::vector<Vector> r = positions(), v = velocities();
     const double length = std::cbrt(_n / density), factor = length / boxLength();
+    if (length < 2 * CUTOFF) throw std::runtime_error("System: the box would be narrower than twice the cutoff");
     auto fresh = std::make_unique<Model>(length, size_t(_n), 1.0, int(_seed));
-    for (unsigned int i = 0; i < _n; ++i) {
-        fresh->move(i, folded(factor * r[i], length) - fresh->getX(i));
-        fresh->kick(i, v[i] - fresh->getV(i));
-    }
+    std::vector<Vector> sites(_n);
+    for (unsigned int i = 0; i < _n; ++i) sites[i] = folded(factor * r[i], length);
+    placeAll(*fresh, sites);
+    for (unsigned int i = 0; i < _n; ++i) fresh->kick(i, v[i] - fresh->getV(i));
     _model = std::move(fresh);
     ++_generation;
     computeForces();

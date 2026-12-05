@@ -56,6 +56,7 @@ public:
     // Whether the column invites a double click (not in a film)
     void setProbeOffered(bool offered);
     const std::vector<Eigen::Vector3d>& trail() const { return _trail; }
+    int trailShown() const;           // pieces of the path drawn in the picture
     QWidget* pictureWidget() const;
     QWidget* probeColumn() const;     // the column of the probed atom, with RELEASE under its values
     QRectF releaseArea() const;       // where RELEASE is in that column, once it has been drawn

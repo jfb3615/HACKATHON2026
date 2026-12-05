@@ -30,7 +30,7 @@ add_library(simulatorcore STATIC
   ${ROOT}/src/framework/Data.cpp)
 target_include_directories(simulatorcore PUBLIC
   ${ROOT}/src/model ${ROOT}/src/md ${ROOT}/src/mc ${ROOT}/src/post ${ROOT}/src/framework)
-target_link_libraries(simulatorcore PUBLIC Model MC Eigen3::Eigen Threads::Threads)
+target_link_libraries(simulatorcore PUBLIC Model MC MD Eigen3::Eigen Threads::Threads)
 
 add_executable(argonbatch ${ROOT}/apps/argonbatch.cpp)
 target_link_libraries(argonbatch PRIVATE simulatorcore)

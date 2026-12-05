@@ -1,5 +1,4 @@
 // Monte Carlo through the MC package's Metropolis; one advance() is one sweep.
-// Metropolis seeds itself, so the seed here isn't used.
 #ifndef MONTECARLO_H
 #define MONTECARLO_H
 #include "Simulation.h"
@@ -39,6 +38,8 @@ private:
     double _acceptance = 0;
     bool _driven = false;
     unsigned long _sweeps = 0;
+    unsigned int _seed;
+    unsigned int _connections = 0;     // each new sampler gets the next seed
 };
 
 #endif

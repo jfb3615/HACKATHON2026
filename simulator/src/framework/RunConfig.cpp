@@ -1,4 +1,5 @@
 #include "RunConfig.h"
+#include "System.h"
 #include "Units.h"
 #include <cmath>
 #include <fstream>
@@ -13,7 +14,6 @@ void RunConfig::validate() const {
     if (!(temperature > 0)) fail("temperature must be positive");
     if (!(density > 0)) fail("density must be positive");
     if (cells < 1 || cells > 12) fail("cells must be between 1 and 12");
-    if (!(cutoff > 0)) fail("cutoff must be positive");
     if (start != "fcc" && start != "random") fail("start must be fcc or random");
     if (production == 0) fail("production must be at least 1");
     if (sampleEvery == 0) fail("sample must be at least 1");
@@ -26,8 +26,12 @@ void RunConfig::validate() const {
     if (endDensity < 0) fail("enddensity cannot be negative");
     if (frames > 100000) fail("frames must be at most 100000");
     if (pace < 0) fail("pace cannot be negative");
-    if (thermostat != "rescale" && thermostat != "andersen") fail("thermostat must be rescale or andersen");
-    if (!(collisions > 0)) fail("collisions must be positive");
+    if (thermostat != "rescale" && thermostat != "langevin") fail("thermostat must be rescale or langevin");
+    if (!(friction > 0)) fail("friction must be positive");
+    // the nearest image is only right if the box is at least two cutoffs wide
+    const double narrowest = std::cbrt(particles() / std::max(density, endDensity));
+    if (narrowest < 2 * System::CUTOFF)
+        fail("the box is " + std::to_string(narrowest).substr(0, 4) + " sigma, less than twice the 2.5 sigma cutoff: use more atoms or a lower density");
     if (barostat && endDensity > 0) fail("a run at constant pressure cannot also be given a density to end at");
 }
 
@@ -64,15 +68,14 @@ RunConfig preset(const std::string& state, const std::string& method) {
 RunConfig process(const std::string& name) {
     RunConfig c;
     c.name = name;
-    c.method = "MC";   // MC until the MD package is in (was MD, 0.004 t0, 6000 + 120000 steps)
+    c.method = "MD";
     c.cells = 4;
     c.timeStep = 0.004;
-    c.displacement = 0.1;
-    c.sampleEvery = 5;
-    c.rdfEvery = 50;
+    c.sampleEvery = 20;
+    c.rdfEvery = 200;
     c.frames = 300;
-    c.warmup = 1000;
-    c.production = 20000;
+    c.warmup = 6000;
+    c.production = 120000;
     if (name == "melt") {              // solid of the handout, heated
         c.temperature = 0.584;
         c.density = 0.98;
@@ -103,7 +106,7 @@ RunConfig process(const std::string& name) {
         c.endTemperature = 1.05;
         c.barostat = true;
         c.pressure = 0.0239;
-        c.thermostat = "andersen";
+        c.thermostat = "langevin";
         c.production = 40000;
     } else {
         throw std::invalid_argument("unknown process '" + name + "' (melt, freeze, condense, evaporate, compress or isobar)");
@@ -124,7 +127,7 @@ std::vector<RunConfig> processSet() {
 std::vector<RunConfig> hackathonSet() {
     std::vector<RunConfig> runs;
     for (const StatePoint& p : STATE_POINTS)
-        for (const char* method : {"MC"}) runs.push_back(preset(p.name, method));   // MC only until the MD package is in (was MD and MC)
+        for (const char* method : {"MD", "MC"}) runs.push_back(preset(p.name, method));
     return runs;
 }
 
@@ -160,7 +163,9 @@ void set(RunConfig& c, const std::string& key, const std::string& value) {
     else if (key == "temperature") c.temperature = number(value);
     else if (key == "density") c.density = number(value);
     else if (key == "cells") c.cells = static_cast<unsigned int>(whole(value));
-    else if (key == "cutoff") c.cutoff = number(value);
+    else if (key == "cutoff") {   // only for files that still name it
+        if (std::fabs(number(value) - System::CUTOFF) > 1e-9) throw std::runtime_error("cutoff is fixed at 2.5 sigma by Model");
+    }
     else if (key == "seed") c.seed = static_cast<unsigned int>(whole(value));
     else if (key == "warmup") c.warmup = whole(value);
     else if (key == "production") c.production = whole(value);
@@ -175,8 +180,10 @@ void set(RunConfig& c, const std::string& key, const std::string& value) {
     else if (key == "enddensity") c.endDensity = number(value);
     else if (key == "frames") c.frames = static_cast<unsigned int>(whole(value));
     else if (key == "pace") c.pace = number(value);
+    else if (key == "friction") c.friction = number(value);
+    else if (key == "collisions" || (key == "thermostat" && value == "andersen"))   // files from before MolecularDynamo
+        throw std::runtime_error("the heat bath is Langevin now: thermostat = langevin, friction = 1/t0");
     else if (key == "thermostat") c.thermostat = value;
-    else if (key == "collisions") c.collisions = number(value);
     else if (key == "pressure") {
         c.pressure = number(value);
         c.barostat = true;
@@ -245,7 +252,6 @@ void writeConfig(std::ostream& out, const std::vector<RunConfig>& runs) {
         out << "temperature  = " << c.temperature << "\n";
         out << "density      = " << c.density << "\n";
         out << "cells        = " << c.cells << "        # N = " << c.particles() << "\n";
-        out << "cutoff       = " << c.cutoff << "\n";
         out << "start        = " << c.start << "\n";
         out << "seed         = " << c.seed << "\n";
         out << "warmup       = " << c.warmup << "\n";
@@ -263,7 +269,7 @@ void writeConfig(std::ostream& out, const std::vector<RunConfig>& runs) {
         if (c.endDensity > 0) out << "enddensity   = " << c.endDensity << "\n";
         if (c.frames > 0) out << "frames       = " << c.frames << "\n";
         if (c.pace > 0) out << "pace         = " << c.pace << "\n";
-        if (c.thermostat != "rescale") out << "thermostat   = " << c.thermostat << "\ncollisions   = " << c.collisions << "\n";
+        if (c.thermostat != "rescale") out << "thermostat   = " << c.thermostat << "\nfriction     = " << c.friction << "\n";
         if (c.barostat) out << "pressure     = " << c.pressure << "\n";
         if (!c.startFile.empty()) out << "startfile    = " << c.startFile << "\n";
     }

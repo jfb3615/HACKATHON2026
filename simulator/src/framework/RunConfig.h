@@ -11,7 +11,6 @@ struct RunConfig {
     double temperature = 0.751;         // T*
     double density = 0.82;              // rho*
     unsigned int cells = 4;             // FCC cells along each side, N = 4 cells^3
-    double cutoff = 3.0;                // r_c in sigma (reduced to L/2 in a small box)
     std::string start = "fcc";          // "fcc" or "random"
     unsigned int seed = 1;
 
@@ -37,8 +36,8 @@ struct RunConfig {
     // The atoms to start from: a final.xyz of an earlier run with as many atoms
     std::string startFile;
 
-    std::string thermostat = "rescale"; // MD: "rescale" (ACP 18.3.2; production at constant energy) or "andersen" (a heat bath, see MolecularDynamics.h)
-    double collisions = 1.0;            // MD with the heat bath: collisions per atom and t0
+    std::string thermostat = "rescale"; // MD: "rescale" (ACP 18.3.2; production at constant energy) or "langevin" (MolecularDynamo's heat bath)
+    double friction = 1.0;              // MD with the heat bath: friction gamma in 1/t0 (relaxation time 1/gamma)
     double timeStep = 0.004;            // MD: time step in t0
     unsigned int rescaleEvery = 200;    // MD: steps before the first velocity rescaling (see MolecularDynamics.h)
     double displacement = 0.1;          // MC: first guess of the largest displacement
@@ -47,7 +46,7 @@ struct RunConfig {
     unsigned long steps() const { return warmup + production; }
 
     // Is the temperature held all through, and not only set in the warm-up?
-    bool canonical() const { return method != "MD" || thermostat == "andersen"; }
+    bool canonical() const { return method != "MD" || thermostat == "langevin"; }
 
     // Does the state change on the way?
     bool process() const { return endTemperature > 0 || endDensity > 0; }

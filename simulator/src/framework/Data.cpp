@@ -81,11 +81,18 @@ Table readTable(const std::string& path) {
     std::string line;
     for (size_t count = 1; std::getline(in, line); ++count) {
         if (line.empty() || line == "\r") continue;
-        if (line[0] == '#') {
+        if (line[0] == '#') {   // older files: the names in the last comment line before the numbers
             if (columns.empty()) names = words(line.substr(1));
             continue;
         }
-        const std::vector<std::string> fields = words(line);
+        const std::vector<std::string> fields = line.find(',') != std::string::npos ? split(line, ',') : words(line);
+        if (columns.empty() && !fields.empty()) {   // a line of names (comma-separated files)
+            double value;
+            if (!number(fields[0], value)) {
+                names = fields;
+                continue;
+            }
+        }
         if (columns.empty()) columns.resize(fields.size());
         if (fields.size() != columns.size())
             throw std::runtime_error(at(path, count) + ": " + std::to_string(fields.size()) + " numbers where there should be " +

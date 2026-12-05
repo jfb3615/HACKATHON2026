@@ -93,8 +93,7 @@ static std::vector<Frame> madeUpFilm(size_t length) {
     return film;
 }
 
-// MD runs go to MC until the MD package is in; then set this to true
-static const bool MD_IN = false;
+static const bool MD_IN = true;
 // picking atoms in the picture needs the Visualization package
 static const bool VIS_IN = true;
 
@@ -105,7 +104,7 @@ static RunConfig quick(const std::string& name, const std::string& wanted, doubl
     c.method = method;
     c.temperature = temperature;
     c.density = density;
-    c.cells = 3;
+    c.cells = density > 0.86 ? 4 : 3;   // a box at least two cutoffs wide
     c.start = density < 0.1 ? "random" : "fcc";
     c.displacement = density < 0.1 ? 1.0 : 0.1;
     c.warmup = method == "MC" ? 1500 : 6000;
@@ -464,13 +463,12 @@ int main(int argc, char** argv) {
         // what goes in comes out
         RunConfig mine = quick("mine", "MC", 1.25, 0.6);
         mine.seed = 17;
-        mine.cutoff = 2.5;
+        mine.cells = 5;
         dialog.setConfig(mine);
         c = dialog.config();
-        CHECK(c.name == "mine" && c.method == "MC" && c.cells == 3 && c.seed == 17 && c.start == "fcc");
+        CHECK(c.name == "mine" && c.method == "MC" && c.cells == 5 && c.seed == 17 && c.start == "fcc");
         CHECK_CLOSE(c.temperature, 1.25, 1e-9);
         CHECK_CLOSE(c.density, 0.6, 1e-9);
-        CHECK_CLOSE(c.cutoff, 2.5, 1e-9);
         CHECK(c.warmup == mine.warmup && c.production == mine.production && c.sampleEvery == 1 && c.rdfEvery == 10);
         CHECK_CLOSE(c.displacement, 0.1, 1e-9);
 
@@ -541,7 +539,7 @@ int main(int argc, char** argv) {
             }
         }
         CHECK(clear && intro->step() == 4);
-        CHECK(explorer->stage()->atomsDimmed());   // the 3D view stands back while another part is lit
+        CHECK(!explorer->stage()->atomsDimmed());   // the veil is a window over the page and dims the 3D view itself
         intro->start();
         explorer->steer(0.82, 0.76);       // not what the first step is about: it stays
         CHECK(intro->step() == 0);
@@ -608,15 +606,19 @@ int main(int argc, char** argv) {
                         (now.sample.potential + now.sample.energyCorrection) / n);
         }
 
-        // the probe: by number in the box below, or by a double click on the picture
-        QSpinBox* number = explorer->findChild<QSpinBox*>("probe");
-        CHECK(number && number->value() == 0 && number->maximum() == 256 && explorer->stage()->probe() == -1);
-        QPushButton* release = explorer->findChild<QPushButton*>("release");
-        CHECK(release && !release->isEnabled());
-        number->setValue(5);
-        CHECK(release->isEnabled() && explorer->stage()->probe() == 4);
-        release->click();              // one press lets go
-        CHECK(number->value() == 0 && explorer->stage()->probe() == -1 && !release->isEnabled());
+        // the probe: one button follows an atom near the middle of the box, and the same button lets go
+        QPushButton* probe = explorer->findChild<QPushButton*>("probe");
+        CHECK(probe && probe->text() == "PROBE" && explorer->stage()->probe() == -1);
+        probe->click();
+        const int followed = explorer->stage()->probe();
+        CHECK(followed >= 0 && followed < 256 && probe->text() == "RELEASE");
+        {
+            const Frame& now = explorer->run()->lastFrame();
+            const Eigen::Vector3d middle = Eigen::Vector3d::Constant(0.5 * now.boxLength);
+            CHECK((now.positions[size_t(followed)] - middle).norm() < 0.3 * now.boxLength);
+        }
+        probe->click();
+        CHECK(explorer->stage()->probe() == -1 && probe->text() == "PROBE");
         // the diagram stands alone until PLOTS brings the three charts out
         QPushButton* plots = explorer->findChild<QPushButton*>("plots");
         CHECK(plots && !plots->isChecked() && !explorer->stage()->chartsShown());
@@ -631,12 +633,14 @@ int main(int argc, char** argv) {
 
         // the same from the column of the probe itself
         QPushButton* advanced = explorer->findChild<QPushButton*>("advanced");
-        CHECK(advanced && !advanced->isChecked() && !number->isVisible());
+        CHECK(advanced && !advanced->isChecked() && !probe->isVisible());
         advanced->click();
-        CHECK(number->isVisible());
+        CHECK(probe->isVisible());
+        spin([&] { return false; }, 1500);   // a reading of the rate reached
+        picture(window, "explore_advanced.png");
         advanced->click();
-        CHECK(!number->isVisible());
-        number->setValue(9);
+        CHECK(!probe->isVisible());
+        explorer->setProbe(8);
         {
             // with the next frame the values are there, and once drawn RELEASE has its place
             CHECK(spin([&] {
@@ -646,9 +650,9 @@ int main(int argc, char** argv) {
             const QPointF at = explorer->stage()->releaseArea().center();
             QMouseEvent press(QEvent::MouseButtonPress, at, explorer->stage()->probeColumn()->mapToGlobal(at), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
             QApplication::sendEvent(explorer->stage()->probeColumn(), &press);
-            CHECK(explorer->stage()->probe() == -1 && number->value() == 0);
+            CHECK(explorer->stage()->probe() == -1 && probe->text() == "PROBE");
         }
-        number->setValue(137);
+        explorer->setProbe(136);
         CHECK(explorer->stage()->probe() == 136);
         CHECK(spin([&] { return explorer->stage()->trail().size() >= 4; }, 20000));   // its way is being traced
         int hit = -1;
@@ -663,22 +667,24 @@ int main(int argc, char** argv) {
             QMouseEvent click(QEvent::MouseButtonDblClick, middle, shown->mapToGlobal(middle), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
             QApplication::sendEvent(shown, &click);
             const int now = explorer->stage()->probe();
-            CHECK(number->value() == now + 1);                           // the box shows what was clicked
+            CHECK(probe->text() == (now >= 0 ? "RELEASE" : "PROBE"));     // the button follows the picture
             CHECK(now < 0 || now == 136 || explorer->stage()->trail().size() <= 1);    // another atom: its trail starts again
             explorer->setSpeed(300);   // slowly, so that the trail is a smooth line
             if (now >= 0) spin([&] { return explorer->stage()->trail().size() >= 60; }, 20000);
+            if (now >= 0) CHECK(explorer->stage()->trailShown() >= 1);
             picture(window, "explore_probe.png");
             explorer->setSpeed(8000);
             QMouseEvent away(QEvent::MouseButtonDblClick, QPointF(1, 1), shown->mapToGlobal(QPointF(1, 1)), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
             QApplication::sendEvent(shown, &away);
-            CHECK(explorer->stage()->probe() == -1 && number->value() == 0);   // empty space lets go
+            CHECK(explorer->stage()->probe() == -1 && probe->text() == "PROBE");   // empty space lets go
+            CHECK(explorer->stage()->trailShown() == 0);               // and its path goes with it
         }
         explorer->setAtoms(500);
-        CHECK(number->maximum() == 500);
-        number->setValue(400);
+        explorer->setProbe(399);
+        CHECK(probe->text() == "RELEASE");
         CHECK(explorer->stage()->probe() == 399);
         explorer->setAtoms(256);       // a smaller system: there is no atom 400 any more
-        CHECK(number->maximum() == 256 && number->value() == 0 && explorer->stage()->probe() == -1);
+        CHECK(explorer->stage()->probe() == -1 && probe->text() == "PROBE");
         explorer->startAt(0.8232, 0.751, "Liquid argon at 90 K");
         explorer->setSpeed(8000);
         CHECK(spin([&] { return explorer->film().size() >= 5; }, 20000));
@@ -721,7 +727,10 @@ int main(int argc, char** argv) {
         explorer->setPressureHeld(false, 120.0);
         CHECK(!explorer->run()->holdsPressure() && explorer->run()->wantedDensity() > 0.8);   // it stays where the box had come to
 
-        // Monte Carlo alongside: a second run at the same state, its g(r) and energy on the stage
+        // Monte Carlo alongside: a second run at the same state, its g(r) and energy on the stage;
+        // both methods are on from the start
+        CHECK(explorer->shadow() && explorer->run()->config().method == "MD");
+        explorer->setAlongside(false);
         CHECK(explorer->shadow() == nullptr && !explorer->stage()->hasCompanion());
         explorer->setAlongside(true);
         CHECK(explorer->shadow() && explorer->shadow()->config().method == "MC" && explorer->shadow()->particles() == explorer->run()->particles());
@@ -732,6 +741,22 @@ int main(int argc, char** argv) {
         picture(window, "explore_alongside.png");
         explorer->setAlongside(false);
         CHECK(explorer->shadow() == nullptr && !explorer->stage()->hasCompanion());
+
+        // molecular dynamics off: the live system runs Monte Carlo; one method always stays on
+        explorer->setDynamics(false);
+        CHECK(explorer->run()->config().method == "MD");
+        explorer->setAlongside(true);
+        explorer->setDynamics(false);
+        CHECK(explorer->run()->config().method == "MC" && explorer->shadow() == nullptr);
+        CHECK(explorer->run()->particles() == explorer->atoms() && std::fabs(explorer->run()->wantedTemperature() - 1.3) < 1e-12);
+        CHECK(spin([&] { return explorer->run()->step() > 50; }, 20000));
+        explorer->setAlongside(false);
+        CHECK(explorer->run()->config().method == "MC");
+        explorer->setDynamics(true);
+        CHECK(explorer->run()->config().method == "MD" && explorer->shadow() && explorer->shadow()->config().method == "MC");
+        CHECK(spin([&] { return explorer->run()->step() > 50; }, 20000));
+        explorer->setAlongside(false);
+        CHECK(explorer->shadow() == nullptr);
 
         // more atoms; and a start from the atoms that a run has left
         explorer->setAtoms(500);
@@ -756,6 +781,24 @@ int main(int argc, char** argv) {
         CHECK(explorer->playing() && !explorer->pressureHeld() && !explorer->run()->holdsPressure());
         explorer->steer(0.98, 0.6);
         CHECK(spin([&] { return explorer->film().size() >= 6; }, 20000));
+
+        // looking back: the simulation waits and nothing more is recorded; the end of the recording is the present again
+        CHECK(spin([&] { return explorer->film().size() >= 30; }, 30000));
+        explorer->setReplaying(true);
+        CHECK(explorer->replaying() && explorer->filmPosition() == 0);
+        CHECK(spin([&] { return explorer->run()->state() == Run::State::PAUSED; }, 5000));
+        spin([] { return false; }, 300);
+        const size_t looked = explorer->film().size();
+        spin([] { return false; }, 500);
+        CHECK(explorer->film().size() == looked);
+        CHECK(spin([&] { return !explorer->replaying(); }, 30000));
+        CHECK(spin([&] { return explorer->run()->state() == Run::State::RUNNING; }, 5000));
+        CHECK(spin([&] { return explorer->film().size() > looked; }, 20000));
+        // a state picked while looking back is for the present
+        explorer->setReplaying(true);
+        CHECK(spin([&] { return explorer->run()->state() == Run::State::PAUSED; }, 5000));
+        explorer->steer(0.98, 0.6);
+        CHECK(!explorer->replaying() && spin([&] { return explorer->run()->state() == Run::State::RUNNING; }, 5000));
 
         // the film is saved, opened again and played
         QTemporaryDir scratch;

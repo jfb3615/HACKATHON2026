@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
         else if (a == "--help" || a == "-h") {
             usage();
             return 0;
-        } else if (a.rfind("--", 0) == 0) return usage();
+        } else if (a.size() > 1 && a[0] == '-') return usage();
         else words.push_back(a);
     }
 

@@ -1,5 +1,5 @@
 // N atoms in a periodic box, on top of the Model package.
-// cutoff 2.5 from Model, not shifted; virial() is -1/2 sum r.F
+// cutoff 2.5 from Model, shifted so that u(rc) = 0; virial() is -1/2 sum r.F
 #ifndef SYSTEM_H
 #define SYSTEM_H
 #include <Eigen/Dense>
@@ -23,8 +23,7 @@ public:
     };
 
     // N = 4 nCells^3
-    System(unsigned int nCells, double density, double temperature, unsigned int seed = 1,
-           double cutoff = 3.0, Start start = Start::FCC);
+    System(unsigned int nCells, double density, double temperature, unsigned int seed = 1, Start start = Start::FCC);
     ~System();
 
     unsigned int size() const { return _n; }

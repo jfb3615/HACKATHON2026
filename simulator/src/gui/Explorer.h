@@ -20,7 +20,6 @@ class QLabel;
 class QProcess;
 class QPushButton;
 class QSlider;
-class QSpinBox;
 class QTemporaryDir;
 class QTimer;
 
@@ -51,7 +50,9 @@ public:
     // Hold a pressure (in MPa) instead of a density: the box follows
     void setPressureHeld(bool held, double megapascal);
     bool pressureHeld() const;
-    // A Monte Carlo run at the same state, shown beside the molecular dynamics
+    // Which methods run live. With both, Monte Carlo runs beside the molecular dynamics at
+    // the same state; with one, the live system runs it. One of them is always on.
+    void setDynamics(bool dynamics);
     void setAlongside(bool alongside);
     const Run* shadow() const { return _shadow.get(); }
     // Start afresh and play a process (see processNames())
@@ -59,6 +60,8 @@ public:
     // Take the system that is running to another state
     void steer(double density, double temperature);
     void setSpeed(double stepsPerSecond);
+    // Follow one atom (from 0); -1 lets it go
+    void setProbe(int atom);
     void setPaused(bool paused);
     // The film as a file of frames
     void saveFilm(const QString& path);
@@ -83,11 +86,15 @@ public:
 private:
     void buildControls();
     void syncSliders(double density, double temperature);
+    void lookBack();
+    int centralAtom() const;
+    void showWhere();
     static double densityOf(int slider);
     static int sliderOf(double density);
 
     void steerRun(double density, double temperature);
     void startShadow();
+    void restart();
 
     StagePanel* _stage;
     Intro* _intro = nullptr;
@@ -102,6 +109,7 @@ private:
     int _ticks = 0;
     bool _following = true;        // the stage shows the present, not a moment of the film
     bool _replaying = false;       // the film is running forwards
+    bool _pausedToLookBack = false; // the simulation waits because the recording is being looked at
     bool _opened = false;          // the film on the stage comes from a file
     size_t _trackFrom = 0;         // the frame of the film at which the path on the stage begins
 
@@ -121,9 +129,13 @@ private:
     QComboBox* _atoms;
     QCheckBox* _hold;
     QDoubleSpinBox* _bar;
+    QCheckBox* _dynamics;
+    QLabel* _where;
+    unsigned long _rateStep = 0;       // where the reading of the rate was last taken
+    double _rateSeconds = 0;
     QCheckBox* _alongside;
     QComboBox* _images;
-    QSpinBox* _probe;
+    QPushButton* _probe;
     QSlider* _temperature;
     QLabel* _temperatureLabel;
     QSlider* _density;

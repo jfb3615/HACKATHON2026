@@ -7,7 +7,7 @@ SimulationFactory SimulationFactory::standard() {
     SimulationFactory factory;
     factory.add("MD", [](System& system, const RunConfig& c) {
         auto md = std::make_unique<MolecularDynamics>(system, c.timeStep, c.temperature, c.rescaleEvery);
-        if (c.thermostat == "andersen") md->setBath(c.collisions, c.seed + 7919u);
+        if (c.thermostat == "langevin") md->setBath(c.friction, c.seed + 7919u);
         return md;
     });
     factory.add("MC", [](System& system, const RunConfig& c) {

@@ -1,4 +1,5 @@
 #include "RunDialog.h"
+#include "System.h"
 #include "Units.h"
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -45,8 +46,7 @@ RunDialog::RunDialog(const std::vector<std::string>& methods, QWidget* parent) :
     _temperature = real(0.001, 100.0, 4, 0.01);
     _density = real(0.0001, 2.0, 4, 0.01);
     _atoms = new QComboBox;
-    for (unsigned int cells = 2; cells <= 8; ++cells) _atoms->addItem(QString::number(4 * cells * cells * cells), cells);
-    _cutoff = real(1.0, 10.0, 2, 0.5);
+    for (unsigned int cells = 4; cells <= 8; ++cells) _atoms->addItem(QString::number(4 * cells * cells * cells), cells);
     _start = new QComboBox;
     _start->addItem("fcc lattice", QString("fcc"));
     _start->addItem("random", QString("random"));
@@ -76,7 +76,6 @@ RunDialog::RunDialog(const std::vector<std::string>& methods, QWidget* parent) :
     form->addRow("Temperature T*", _temperature);
     form->addRow("Density rho*", _density);
     form->addRow("Atoms", _atoms);
-    form->addRow("Cutoff (sigma)", _cutoff);
     form->addRow("Start", _start);
     form->addRow("Seed", _seed);
     form->addRow("Warm-up steps", _warmup);
@@ -105,7 +104,6 @@ RunDialog::RunDialog(const std::vector<std::string>& methods, QWidget* parent) :
     connect(_temperature, &QDoubleSpinBox::valueChanged, this, &RunDialog::describe);
     connect(_density, &QDoubleSpinBox::valueChanged, this, &RunDialog::describe);
     connect(_atoms, &QComboBox::currentIndexChanged, this, &RunDialog::describe);
-    connect(_cutoff, &QDoubleSpinBox::valueChanged, this, &RunDialog::describe);
     connect(_method, &QComboBox::currentIndexChanged, this, &RunDialog::describe);
 
     choose("liquid", methods.empty() ? "MD" : methods.front());
@@ -148,8 +146,7 @@ void RunDialog::setConfig(const RunConfig& c) {
     _state->setCurrentIndex(index);
     _temperature->setValue(c.temperature);
     _density->setValue(c.density);
-    _atoms->setCurrentIndex(std::clamp(int(c.cells) - 2, 0, _atoms->count() - 1));
-    _cutoff->setValue(c.cutoff);
+    _atoms->setCurrentIndex(std::clamp(int(c.cells) - 4, 0, _atoms->count() - 1));
     _start->setCurrentIndex(c.start == "random" ? 1 : 0);
     _seed->setValue(int(c.seed));
     _warmup->setValue(int(c.warmup));
@@ -172,7 +169,6 @@ RunConfig RunDialog::config() const {
     c.temperature = _temperature->value();
     c.density = _density->value();
     c.cells = _atoms->currentData().toUInt();
-    c.cutoff = _cutoff->value();
     c.start = _start->currentData().toString().toStdString();
     c.seed = static_cast<unsigned int>(_seed->value());
     c.warmup = static_cast<unsigned long>(_warmup->value());
@@ -192,12 +188,11 @@ RunConfig RunDialog::config() const {
 void RunDialog::describe() {
     RunConfig c = config();
     double length = std::cbrt(c.particles() / c.density);
-    double cutoff = std::min(c.cutoff, 0.5 * length);
-    QString text = QString("T = %1 K,  box %2 sigma = %3 A,  cutoff %4 sigma")
+    QString text = QString("T = %1 K,  box %2 sigma = %3 A,  cutoff %4 sigma (Model)")
                        .arg(Units::kelvin(c.temperature), 0, 'f', 1)
                        .arg(length, 0, 'f', 2)
                        .arg(length * Units::SIGMA_ANGSTROM, 0, 'f', 1)
-                       .arg(cutoff, 0, 'f', 2);
+                       .arg(System::CUTOFF, 0, 'f', 1);
     if (c.method == "MD") text += QString(",  %1 ps").arg(Units::picoseconds(c.steps() * c.timeStep), 0, 'f', 0);
     _info->setText(text);
     const bool md = c.method != "MC", mc = c.method != "MD";

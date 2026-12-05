@@ -39,7 +39,7 @@ static void describeSet(const std::string& folder) {
                     r["T"], r["U"], r["U_err"], r["P"], r["P_err"], r["Cv"], r["process"] != 0 ? "   (a process: the state changes)" : "");
     }
     std::printf("\n  summary.csv has every number of this table and more; summary.txt is the same for reading;\n"
-                "  runs.cfg is the configuration that makes these runs again.\n"
+                "  runs.cfg is the configuration that makes these runs again; README.txt explains every column.\n"
                 "  Each run has a folder: argondata %s\n", (fs::path(folder) / (runs.empty() ? "run" : runs.front().name)).string().c_str());
 }
 
@@ -48,31 +48,31 @@ static void describeRun(const std::string& folder) {
     const fs::path here(folder);
     bool anything = false;
 
-    if (fs::exists(here / "series.dat")) {
-        const Table series = readTable((here / "series.dat").string());
+    if (fs::exists(here / "series.csv")) {
+        const Table series = readTable((here / "series.csv").string());
         const std::vector<double> temperature = series.where("production", "T");
         std::string names;
         for (const std::string& name : series.names()) names += name + " ";
-        std::printf("  series.dat           %zu samples, %zu of them in production\n", series.rows(), temperature.size());
+        std::printf("  series.csv           %zu samples, %zu of them in production\n", series.rows(), temperature.size());
         std::printf("                       columns: %s\n", names.c_str());
         if (!temperature.empty())
-            std::printf("                       in production: T* = %.4f (%.1f K), U/N = %.4f, P* = %.5f, order = %.3f\n", mean(temperature),
-                        Units::kelvin(mean(temperature)), mean(series.where("production", "U/N")), mean(series.where("production", "P")),
-                        mean(series.where("production", "order")));
+            std::printf("                       in production: T* = %.4f (%.1f K), U/N = %.4f, P* = %.5f, Q6 = %.3f\n", mean(temperature),
+                        Units::kelvin(mean(temperature)), mean(series.where("production", "U")), mean(series.where("production", "P")),
+                        mean(series.where("production", "Q6")));
         anything = true;
     }
-    if (fs::exists(here / "rdf.dat")) {
-        const Table g = readTable((here / "rdf.dat").string());
+    if (fs::exists(here / "rdf.csv")) {
+        const Table g = readTable((here / "rdf.csv").string());
         const std::vector<double>& values = g["g"];
         const size_t peak = values.empty() ? 0 : size_t(std::max_element(values.begin(), values.end()) - values.begin());
         if (!values.empty())
-            std::printf("  rdf.dat              g(r) in %zu bins out to r = %.2f; highest peak %.2f at r = %.3f\n", g.rows(), g["r"].back(),
+            std::printf("  rdf.csv              g(r) in %zu bins out to r = %.2f; highest peak %.2f at r = %.3f\n", g.rows(), g["r"].back(),
                         values[peak], g["r"][peak]);
         anything = true;
     }
-    if (fs::exists(here / "autocorrelation.dat")) {
-        const Table c = readTable((here / "autocorrelation.dat").string());
-        std::printf("  autocorrelation.dat  of the potential energy, %zu lags\n", c.rows());
+    if (fs::exists(here / "autocorrelation.csv")) {
+        const Table c = readTable((here / "autocorrelation.csv").string());
+        std::printf("  autocorrelation.csv  of the potential energy, %zu lags\n", c.rows());
         anything = true;
     }
     if (fs::exists(here / "final.xyz")) {
