@@ -592,7 +592,7 @@ void MainWindow::updateSeries() {
     }
     const std::string axis = dynamics ? "t (t0)" : "sweeps";
     _temperaturePlot->setTitle(dynamics ? "Temperature T*" : "Accepted fraction of the moves");
-    _extraPlot->setTitle(dynamics ? "Total energy per atom in production (should not move)" : "Largest displacement (sigma)");
+    _extraPlot->setTitle(dynamics ? "Total energy per atom in production" : "Largest displacement (sigma)");
     for (SeriesPlot* plot : {_temperaturePlot.get(), _energyPlot.get(), _pressurePlot.get(), _extraPlot.get()}) plot->setLabels(axis, "");
     _temperaturePlot->show({warmFirst, first});
     _energyPlot->show({warmPhi, phi});
