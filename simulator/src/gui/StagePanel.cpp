@@ -535,7 +535,7 @@ void StagePanel::addToPath(const Frame& frame) {
     const double n = std::max(1u, frame.atoms());
     double near = 0;
     for (unsigned char count : frame.neighbours) near += count;
-    _path.push_back({s.temperature, s.density, s.potential / n, s.pressure + s.pressureCorrection, s.order, near / n, s.wanted, s.step});
+    _path.push_back({s.temperature, s.density, (s.potential + s.energyCorrection) / n, s.pressure + s.pressureCorrection, s.order, near / n, s.wanted, s.step});
     redrawPath();
 }
 
@@ -551,7 +551,7 @@ void StagePanel::setPath(const std::vector<Frame>& frames, size_t upTo, size_t f
         const double n = std::max(1u, frames[i].atoms());
         double near = 0;
         for (unsigned char count : frames[i].neighbours) near += count;
-        _path.push_back({s.temperature, s.density, s.potential / n, s.pressure + s.pressureCorrection, s.order, near / n, s.wanted, s.step});
+        _path.push_back({s.temperature, s.density, (s.potential + s.energyCorrection) / n, s.pressure + s.pressureCorrection, s.order, near / n, s.wanted, s.step});
     }
     redrawPath();
 }
@@ -637,7 +637,7 @@ void StagePanel::setCompanion(const Frame& frame) {
     _hasCompanion = true;
     _companion = frame;
     if (!_beside.empty() && _beside.back().step == frame.sample.step) return;
-    _beside.push_back({frame.sample.step, frame.sample.wanted, frame.sample.density, frame.sample.potential / std::max(1u, frame.atoms())});
+    _beside.push_back({frame.sample.step, frame.sample.wanted, frame.sample.density, (frame.sample.potential + frame.sample.energyCorrection) / std::max(1u, frame.atoms())});
     if (_beside.size() > 400) _beside.erase(_beside.begin(), _beside.begin() + 200);
 }
 
@@ -686,7 +686,7 @@ void StagePanel::showFrame(const Frame& frame) {
     _pressure = s.pressure + s.pressureCorrection;
     _scatter = 0;
     _settling = false;
-    double potential = s.potential / n;   // the mean over the same stretch
+    double potential = (s.potential + s.energyCorrection) / n;   // full Lennard-Jones, as the pressure; the mean over the same stretch
     if (!_path.empty()) {
         const Point& now = _path.back();
         // Right after a start

@@ -560,7 +560,7 @@ void MainWindow::updateSeries() {
         const Sample& s = samples[i];
         const double x = s.time;
         (s.production ? first : warmFirst).points.push_back(QPointF(x, dynamics ? s.temperature : s.acceptance));
-        (s.production ? phi : warmPhi).points.push_back(QPointF(x, s.potential / n));
+        (s.production ? phi : warmPhi).points.push_back(QPointF(x, (s.potential + s.energyCorrection) / n));
         (s.production ? P : warmP).points.push_back(QPointF(x, s.pressure + s.pressureCorrection));
         if (!dynamics) (s.production ? extra : warmExtra).points.push_back(QPointF(x, s.stepSize));
         else if (s.production) extra.points.push_back(QPointF(x, (s.kinetic + s.potential) / n));
