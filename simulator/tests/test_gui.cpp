@@ -366,22 +366,9 @@ int main(int argc, char** argv) {
         const double each = double(clock.nsecsElapsed()) * 1e-6 / double(film.size());
         std::printf("  a frame on the stage, four Qat plots drawn again: %.1f ms\n", each);
         CHECK(each < 33.0);   // thirty frames a second leave 33 ms
-        CHECK(StagePanel::describe(film.front()) == "crystalline" && StagePanel::describe(film.back()) == "liquid-like");
+        CHECK(film.front().sample.order > 0.45 && film.back().sample.order < 0.3);   // a crystal at the start, a fluid at the end
         CHECK(stage.diagram()->tracks().size() == 1 && stage.diagram()->tracks()[0].path.size() == film.size());
 
-        // what the atoms are said to look like, for neighbour counts as they come out of runs
-        auto looks = [&](double density, int neighbours, double order) {
-            Frame f = film.back();
-            f.sample.density = density;
-            f.sample.order = order;
-            f.neighbours.assign(256, static_cast<unsigned char>(neighbours));
-            return StagePanel::describe(f);
-        };
-        CHECK(looks(0.003, 0, 0.02) == "dilute gas" && looks(0.10, 1, 0.07) == "dilute gas");
-        CHECK(looks(0.30, 3, 0.12) == "dense gas" && looks(0.50, 5, 0.08) == "dense gas");
-        CHECK(looks(0.65, 7, 0.08) == "liquid-like" && looks(0.82, 9, 0.07) == "liquid-like");   // a liquid all through, not clumps
-        CHECK(looks(0.30, 8, 0.09) == "liquid and vapour" && looks(0.10, 7, 0.13) == "liquid and vapour");   // drops in a gas
-        CHECK(looks(1.00, 12, 0.85) == "crystalline" && looks(0.90, 11, 0.63) == "crystalline");
     }
 
     section("an animated GIF, written here and read by Qt");
@@ -704,7 +691,7 @@ int main(int argc, char** argv) {
         CHECK(spin([&] { return explorer->run()->wantedTemperature() > 0.75; }, 60000));   // it has set off
         CHECK(explorer->stage()->trackShown() && explorer->stage()->diagram()->tracks().back().path.size() > 1);   // a process draws its path
         CHECK(explorer->playing());
-        CHECK(StagePanel::describe(explorer->run()->lastFrame()) == "crystalline");
+        CHECK(explorer->run()->lastFrame().sample.order > 0.45);   // still the crystal
         picture(window, "explore_melting.png");
         // the hand takes over
         explorer->steer(0.98, 0.6);

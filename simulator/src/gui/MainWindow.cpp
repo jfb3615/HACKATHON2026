@@ -24,6 +24,7 @@
 #include <QShortcut>
 #include <QStatusBar>
 #include <QTabWidget>
+#include <QPainter>
 #include <QDesktopServices>
 #include <QUrl>
 #include <QTabBar>
@@ -62,6 +63,18 @@ bool isDynamics(const RunConfig& config, const std::vector<Sample>& samples) {
     return samples.empty() ? config.method != "MC" : samples.back().acceptance < 0;
 }
 
+// The two pages; the line over the tabs goes on over the corner with the ?, to the edge of the window
+class Pages : public QTabWidget {
+protected:
+    void paintEvent(QPaintEvent* event) override {
+        QTabWidget::paintEvent(event);
+        const int from = tabBar()->geometry().right() + 1;
+        QPainter painter(this);
+        painter.fillRect(QRectF(from, tabBar()->y() + 1.5, width() - from, 1.0), Theme::BACKGROUND);   // the frame's own line, a pixel lower
+        painter.fillRect(QRectF(from - 0.5, tabBar()->y() + 0.5, width() - from + 0.5, 1.0), QColor(255, 255, 255));   // meets the tabs' line, which stops half a pixel short
+    }
+};
+
 }   // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(SimulationFactory::standard()) {
@@ -81,11 +94,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
 
     // two pages: the live view first, the bench second
     _explorer = new Explorer;
-    _pages = new QTabWidget;
+    _pages = new Pages;
     _pages->setDocumentMode(true);
     _pages->addTab(_explorer, "EXPLORE");
-    _pages->addTab(splitter, "EXPERIMENTS");
+    QWidget* bench = new QWidget;
+    QVBoxLayout* benchLayout = new QVBoxLayout(bench);
+    benchLayout->setContentsMargins(0, 0, 0, 0);
+    benchLayout->setSpacing(0);
+    benchLayout->addWidget(_bar);
+    benchLayout->addWidget(splitter, 1);
+    _pages->addTab(bench, "EXPERIMENTS");
     _pages->tabBar()->setFont(Theme::caps(9));
+    _pages->tabBar()->setStyleSheet("QTabBar { background: transparent; }");   // its last column would cut the line over the corner
     // a ? in a circle at the top right of both pages: the project on GitHub
     QToolButton* help = new QToolButton;
     help->setObjectName("help");
@@ -98,14 +118,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
                         "QToolButton:hover { border-color: #eceff4; }");
     connect(help, &QToolButton::clicked, this, [] { QDesktopServices::openUrl(QUrl("https://github.com/jfb3615/HACKATHON2026")); });
     QWidget* corner = new QWidget;
+    corner->setObjectName("corner");
+    corner->setStyleSheet("#corner { background: transparent; }");   // the line under it shows through
     QHBoxLayout* cornerLayout = new QHBoxLayout(corner);
     cornerLayout->setContentsMargins(0, 4, 14, 4);
     cornerLayout->addWidget(help);
     _pages->setCornerWidget(corner, Qt::TopRightCorner);
     setCentralWidget(_pages);
-    _bar->setVisible(false);   // the buttons belong to the bench
     connect(_pages, &QTabWidget::currentChanged, this, [this](int page) {
-        _bar->setVisible(page == 1);
         if (page != 1) {
             _benchIntro->skip();
             return;
@@ -114,19 +134,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
         introduceBenchOnce();
     });
 
-    // The introduction to the bench, drawn over the whole window since the bar is part of it
+    // The introduction to the bench, drawn over the whole window
     auto of = [this](QWidget* widget) { return QRect(widget->mapTo(this, QPoint(0, 0)), widget->size()).adjusted(-4, -4, 4, 4); };
     auto ofAction = [this, of](QAction* action) { return of(_bar->widgetForAction(action)); };
     _benchIntro = new Intro(this, {
-        {"Runs", "ADD puts runs on the list: the handout states, the processes, one run or a configuration file.",
+        {"Add runs", "Start from the handout state points, the phase transitions, a single custom run or a saved configuration file.",
          "", Intro::Event::NONE, [=, this] { return of(_addButton); }},
-        {"Execution", "START runs the list, each run in a thread of its own.",
+        {"Run", "START runs every run in the list in parallel. PAUSE and STOP act on all of them; REMOVE deletes the selected one.",
          "", Intro::Event::NONE, [=, this] { return ofAction(_startAction).united(ofAction(_removeAction)); }},
-        {"Status", "One row per run. Select a row to inspect it.",
+        {"Run list", "Each row shows a run's method, state and progress. Select a row to see its results.",
          "", Intro::Event::NONE, [=, this] { return of(_table); }},
-        {"Analysis", "Time series, autocorrelation and g(r). PROCESS replays a process, RESULTS gives the averages with errors.",
+        {"Analysis", "Time series, autocorrelation and g(r) for the selected run. PROCESS replays a recorded transition; RESULTS lists the averages with their errors.",
          "", Intro::Event::NONE, [=, this] { return of(_tabs); }},
-        {"Export", "FILE saves all the data and the run list. F1 shows this again.",
+        {"Export", "FILE saves the run list or exports every measurement to CSV. Press F1 to see this guide again.",
          "", Intro::Event::NONE, [=, this] { return of(_fileButton); }},
     });
     QShortcut* again = new QShortcut(QKeySequence(Qt::Key_F1), splitter);
@@ -159,7 +179,7 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::buildToolBar() {
-    QToolBar* bar = _bar = addToolBar("Runs");
+    QToolBar* bar = _bar = new QToolBar("Runs");   // inside the page, under the tabs: the tabs stay where they are
     bar->setMovable(false);
     bar->setToolButtonStyle(Qt::ToolButtonTextOnly);
     bar->setFont(Theme::caps(9));

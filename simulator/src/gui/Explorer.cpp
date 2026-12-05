@@ -82,15 +82,15 @@ Explorer::Explorer(QWidget* parent) : QWidget(parent) {
     auto onStage = [this](const QRect& r) { return QRect(_stage->mapTo(this, r.topLeft()), r.size()); };
     auto row = [this](int which) { return _rows[which]->geometry().adjusted(-6, -4, 6, 4); };
     _intro = new Intro(this, {
-        {"Atoms", "Argon atoms in a periodic box, coloured by speed. Drag to rotate, scroll to zoom.",
+        {"Simulation", "Argon atoms in a periodic box, coloured by speed. Drag to rotate, scroll to zoom, double-click an atom to follow it.",
          "", Intro::Event::NONE, [=, this] { return onStage(_stage->atomsArea()); }},
-        {"Phase diagram", "Click a state. The system goes there and its path is traced.",
-         "Click the diagram", Intro::Event::STEERED, [=, this] { return onStage(_stage->diagram()->geometry()); }},
-        {"Readings", "Predicted phase against observed structure. When they differ, the state is metastable.",
+        {"Phase diagram", "Click anywhere to set a new temperature and density. The system moves there step by step, and its path is drawn on the diagram.",
+         "Click a point on the diagram", Intro::Event::STEERED, [=, this] { return onStage(_stage->diagram()->geometry()); }},
+        {"Measurements", "Temperature, density, pressure and potential energy, averaged as the system runs. The equilibrium phase is read from the diagram.",
          "", Intro::Event::NONE, [=, this] { return onStage(_stage->readingsArea()); }},
-        {"Processes", "Take the system across a phase boundary along a set path.",
-         "Open PROCESS and run MELT", Intro::Event::PROCESS, [=, this] { return row(0); }},
-        {"Advanced", "Pressure, MD and MC, system size, display, probe, replay. F1 shows this again.",
+        {"Processes", "Run a guided transition: melting, freezing, condensation, evaporation, compression or heating at constant pressure.",
+         "Open PROCESS and choose MELT", Intro::Event::PROCESS, [=, this] { return row(0); }},
+        {"More controls", "ADVANCED adds constant pressure, Monte Carlo, system size, display options and replay. Press F1 to see this guide again.",
          "", Intro::Event::NONE, [=, this] { return row(0); }},
     });
     _intro->keepClear([=, this] { return onStage(_stage->atomsArea()); });   // the card stays off the atoms
@@ -171,13 +171,14 @@ void Explorer::buildControls() {
     QHBoxLayout* top = row("", layout);
     _pause = button("PAUSE", "Suspend the simulation. Shortcut: space bar.");
     _pause->setCheckable(true);
-    _pause->setFixedWidth(82);
+    _pause->setFixedWidth(120);
     connect(_pause, &QPushButton::toggled, this, [this](bool on) { setPaused(on); });
     top->addWidget(_pause);
     rule(top);
 
     QPushButton* process = button("PROCESS", "Reinitialise the system and drive it across a phase boundary along a defined path.");
     process->setObjectName("process");
+    process->setFixedWidth(120);
     QMenu* processes = new QMenu(process);
     for (const std::string& name : processNames())
         connect(processes->addAction(QString::fromStdString(name).toUpper() + "    " + captionOf(name)), &QAction::triggered, this, [this, name] { play(name); });
@@ -212,12 +213,14 @@ void Explorer::buildControls() {
     top->addWidget(_status, 1);
     QPushButton* plots = button("PLOTS", "Show or hide the pair correlation g(r), the potential energy and the order parameters\nbeside the phase diagram.");
     plots->setObjectName("plots");
+    plots->setFixedWidth(120);
     plots->setCheckable(true);
     connect(plots, &QPushButton::toggled, this, [this](bool on) { _stage->setChartsShown(on); });
     top->addWidget(plots);
     _stage->setChartsShown(false);   // the diagram alone, until more is asked for
     _more = button("ADVANCED", "Show or hide the further controls: constant pressure, the methods, system size,\ndisplay options, the probe and the replay.");
     _more->setObjectName("advanced");
+    _more->setFixedWidth(120);
     _more->setCheckable(true);
     connect(_more, &QPushButton::toggled, _advanced, &QWidget::setVisible);
     top->addWidget(_more);

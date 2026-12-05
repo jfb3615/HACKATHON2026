@@ -94,9 +94,6 @@ public:
     QRect atomsArea() const;
     QRect readingsArea() const;
 
-    // The structure seen in the atoms of a frame: crystalline, dense and disordered
-    static QString describe(const Frame& frame);
-
     // What the other atoms do to one atom of a frame
     struct Felt {
         Eigen::Vector3d force = Eigen::Vector3d::Zero();

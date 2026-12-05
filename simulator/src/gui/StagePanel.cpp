@@ -648,22 +648,6 @@ void StagePanel::setOthers(const std::vector<PhaseDiagramWidget::Track>& others)
     redrawPath();
 }
 
-// What the atoms look like, from the order parameter and from how many neighbours an atom has on
-// average
-QString StagePanel::describe(const Frame& frame) {
-    if (frame.sample.order > 0.45) return "crystalline";
-    if (frame.neighbours.empty()) return "";
-    double mean = 0;
-    for (unsigned char count : frame.neighbours) mean += count;
-    mean /= double(frame.neighbours.size());
-    const double radius = Recorder::NEAR;
-    const double even = frame.sample.density * 4.0 / 3.0 * 3.14159265358979 * radius * radius * radius;
-    if (mean > 2.0 && mean > 1.5 * even) return "liquid and vapour";
-    if (mean < 1.5) return "dilute gas";
-    if (mean < 6.5) return "dense gas";
-    return "liquid-like";
-}
-
 void StagePanel::setCompanion(const Frame& frame) {
     _hasCompanion = true;
     _companion = frame;
@@ -747,10 +731,8 @@ void StagePanel::showFrame(const Frame& frame) {
             _scatter = std::sqrt(std::max(0.0, squares / double(count) - _pressure * _pressure));
         }
     }
-    double near = 0;
-    for (unsigned char count : frame.neighbours) near += count;
-    near /= n;
-    PhaseDiagram::Phase phase = PhaseDiagram::phaseAt(s.density, s.temperature);
+    // at the state asked for, as the caption: the temperature measured moves about it
+    PhaseDiagram::Phase phase = PhaseDiagram::phaseAt(s.density, s.wanted > 0 ? s.wanted : s.temperature);
     const QColor phaseColour = Theme::TEXT;
     std::vector<Readouts::Item> items = {
         {"TEMPERATURE", QString("%1 K").arg(Units::kelvin(s.temperature), 0, 'f', 1), QString("T* = %1").arg(s.temperature, 0, 'f', 3), Theme::TEXT},
@@ -760,8 +742,6 @@ void StagePanel::showFrame(const Frame& frame) {
          _settling ? QString("settling after a change of state") : QString("mean  |  fluctuation %1 MPa").arg(Units::megapascal(_scatter), 0, 'f', 1),
          _settling ? Theme::FAINT : Theme::TEXT},
         {"EQUILIBRIUM PHASE", PhaseDiagram::name(phase), "phase diagram prediction at this state", phaseColour},
-        {"OBSERVED STRUCTURE", describe(frame),
-         QString::fromUtf8("Q6 %1 (fcc = 1)  |  coordination %2 (r < 1.35 \u03c3)").arg(s.order, 0, 'f', 2).arg(near, 0, 'f', 1), Theme::WHITE},
     };
     if (_hasCompanion && !_beside.empty()) {
         // the companion's potential energy, as a mean over its last moments at this state
@@ -774,8 +754,11 @@ void StagePanel::showFrame(const Frame& frame) {
             sum += _beside[k].potential;
             ++count;
         }
-        items.insert(items.begin() + 3, {"POTENTIAL ENERGY   MD | MC", QString("%1 | %2").arg(potential, 0, 'f', 3).arg(sum / double(count), 0, 'f', 3),
-                                         "per atom, running means", Theme::TEXT});
+        // in joules as below; the reduced values underneath
+        const double other = sum / double(count);
+        items.insert(items.begin() + 3, {"POTENTIAL ENERGY   MD | MC",
+                                         QString::fromUtf8("%1 | %2 \xc3\x97 10\xe2\x81\xbb\xc2\xb2\xc2\xb9 J").arg(1.654 * potential, 0, 'f', 2).arg(1.654 * other, 0, 'f', 2),
+                                         QString("per atom, running means  |  U* = %1 | %2").arg(potential, 0, 'f', 3).arg(other, 0, 'f', 3), Theme::TEXT});
     } else {
         // per atom, in joules: epsilon is 1.654e-21 J.  The same mean as the pressure's.
         items.insert(items.begin() + 3, {"POTENTIAL ENERGY", QString::fromUtf8("%1 \xc3\x97 10\xe2\x81\xbb\xc2\xb2\xc2\xb9 J").arg(1.654 * potential, 0, 'f', 2),
