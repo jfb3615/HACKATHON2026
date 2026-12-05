@@ -146,7 +146,7 @@ double MolecularDynamo::pressure() const {
     const double L = model.getL();
     const double V = L*L*L;
     const double N = double(model.getN());
-    return N*meanTemperature()/V - (2.0/3.0)*meanVirial()/V;
+    return N*meanTemperature()/V + meanVirial()/(3.0*V); // the virial of Model is the sum of r.F
 }
 
 size_t MolecularDynamo::nSamples() const { return nAvg; }
