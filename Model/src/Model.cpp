@@ -23,7 +23,8 @@ Model::Model(double length, size_t N, double initial_temp, int seed) : L{length}
     // Gamma distribution random numbers for drawing from maxwell boltzmann distrbution
     std::gamma_distribution<double> gamma(1.5, kB*initial_temp);
 
-    int n = std::round(std::cbrt(N));
+    int n = 1;
+    while (n*n*n < N) n++; // enough lattice sites for every particle
     for (int i{0}; i < N; i++) {
         int xi{i % n};
         int yi{(i/n) % n};
@@ -55,6 +56,7 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
 
     std::shared_lock lockL(mtx_L);
     std::shared_lock lockRc(mtx_rcSquared);
+    const double bc{std::pow(sigma*sigma/rcSquared,3.0)};  // shifted so that u(rc) = 0
     
     double Ui0{Us[i].sum()};
     double Vi0{Vs[i].sum()};
@@ -81,7 +83,7 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
         double b{std::pow(sigma*sigma/rSquared,3.0)};
         Eigen::Vector3d da{24.0*epsilon/rSquared * b * (2.0*b - 1.0) * rVec / m};
 
-        double dU{4.0*epsilon*b*(b-1.0)};
+        double dU{4.0*epsilon*(b*(b-1.0) - bc*(bc-1.0))};
         Us[i][j] = dU;
         Us[j][i] = dU;
         
@@ -99,7 +101,7 @@ std::pair<double, Eigen::Vector3d> Model::move(size_t i, const Eigen::Vector3d &
 
     if (std::isinf(U)) std::cout << "Potential has diverged." << std::endl;
 
-    P = (N*T - 2.0/3.0*V)/L/L/L;
+    P = N*T/(L*L*L) + V/(3.0*L*L*L); // V is the sum of r.F
     
     return std::make_pair(dU, x[i]);
 }
@@ -110,7 +112,7 @@ std::pair<double, Eigen::Vector3d> Model::kick(size_t i, const Eigen::Vector3d &
     std::unique_lock lockT(mtx_T);
     std::unique_lock lockv(mtx_v);
 
-    double dK{dv.squaredNorm() + v[i].dot(dv)};
+    double dK{m*(v[i].dot(dv) + 0.5*dv.squaredNorm())};
     v[i] += dv;
     K += dK;
     E += dK;
@@ -162,6 +164,7 @@ void Model::update() {
     std::shared_lock lockN(mtx_N);
     std::shared_lock lockL(mtx_L);
     std::shared_lock lockRc(mtx_rcSquared);
+    const double bc{std::pow(sigma*sigma/rcSquared,3.0)};  // shifted so that u(rc) = 0
     std::shared_lock lockv(mtx_v);
     
     K = 0;
@@ -187,7 +190,7 @@ void Model::update() {
             a[i] += da;
             a[j] -= da;
             
-            double dU{4.0*epsilon*b*(b-1.0)};
+            double dU{4.0*epsilon*(b*(b-1.0) - bc*(bc-1.0))};
             Us[i][j] = dU;
             Us[j][i] = dU;
             U += dU;
@@ -204,5 +207,5 @@ void Model::update() {
     E = K + U;
 
     T = 2.0/3.0*K/N/kB;
-    P = N*T/(L*L*L) - 2.0*V/3.0/(L*L*L);
+    P = N*T/(L*L*L) + V/(3.0*L*L*L); // V is the sum of r.F
 }
