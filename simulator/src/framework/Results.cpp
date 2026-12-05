@@ -238,7 +238,7 @@ void writeSamples(const std::string& path, const std::vector<Sample>& samples, u
     const double n = particles;
     out << "# " << (about.empty() ? "time series" : about) << "\n"
         << "# Lennard-Jones units, energies per atom. Average only the rows with production = 1. The columns are in README.txt\n"
-        << "step,time,production,T,K,Phi_model,E_model,U,P_model,P,acceptance,step_size,density,T_set,Q6,neighbours\n";
+        << "step,time,production,T,K,Phi_model,E_model,U,P_model,P,acceptance,step_size,density,T_set,Q6,within_rc\n";
     char line[400];
     for (const Sample& s : samples) {
         std::snprintf(line, sizeof line, "%lu,%.6f,%d,%.8f,%.8f,%.8f,%.10f,%.8f,%.8f,%.8f,%.4f,%.6g,%.6f,%.6f,%.5f,%.3f\n", s.step, s.time,
@@ -324,8 +324,9 @@ series.csv
   step_size    MD: the time step.  MC: the largest displacement
   density      rho* = N sigma^3 / V at that moment (changes at constant pressure)
   T_set        the temperature asked for at that moment (changes in a process)
-  Q6           bond order: 1 for a perfect fcc crystal, near 0 for a fluid
-  neighbours   mean number of atoms within 2.5 sigma of an atom
+  Q6           Steinhardt bond order over bonds shorter than 1.4 sigma, divided by that of a
+               perfect fcc crystal: 1 for fcc, near 0 for a fluid
+  within_rc    mean number of atoms within the 2.5 sigma cutoff of an atom (not the coordination)
 
 rdf.csv: r (sigma) and g(r). autocorrelation.csv: lag (steps or sweeps) and C, normalised to C(0) = 1.
 

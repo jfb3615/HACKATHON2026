@@ -24,6 +24,7 @@ struct RunConfig {
     // a process: in production the state moves in a line to these (0: stays)
     double endTemperature = 0;
     double endDensity = 0;
+    double ramp = 1.0;                  // share of production over which it moves; the rest is spent at the end state
     unsigned int frames = 0;            // moments recorded during production for replay (0: none)
     double pace = 0;                    // steps per second, for watching; 0: as fast as it goes
     bool endless = false;               // no last step
@@ -52,9 +53,10 @@ struct RunConfig {
     bool process() const { return endTemperature > 0 || endDensity > 0; }
     // The state asked for when the given fraction (0 ... 1) of production is done
     double temperatureAt(double fraction) const {
-        return endTemperature > 0 ? temperature + fraction * (endTemperature - temperature) : temperature;
+        return endTemperature > 0 ? temperature + moved(fraction) * (endTemperature - temperature) : temperature;
     }
-    double densityAt(double fraction) const { return endDensity > 0 ? density + fraction * (endDensity - density) : density; }
+    double densityAt(double fraction) const { return endDensity > 0 ? density + moved(fraction) * (endDensity - density) : density; }
+    double moved(double fraction) const { return fraction >= ramp ? 1.0 : fraction / ramp; }
 
     // Throws std::invalid_argument naming the first value that makes no sense
     void validate() const;

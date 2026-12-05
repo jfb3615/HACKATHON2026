@@ -64,7 +64,8 @@ if(SIMULATOR_GUI)
     ${ROOT}/src/gui/Intro.cpp
     ${ROOT}/src/gui/GifWriter.cpp
     ${ROOT}/src/gui/AtomColours.cpp
-    ${ROOT}/src/gui/MoleculeViewer.cpp)
+    ${ROOT}/src/gui/MoleculeViewer.cpp
+    ${ROOT}/src/gui/CutoffBar.cpp)
   target_include_directories(simulatorgui PUBLIC ${ROOT}/src/gui)
   target_compile_definitions(simulatorgui PUBLIC ARGON_FONT_DIR="${ROOT}/fonts")
   target_link_libraries(simulatorgui PUBLIC Visualization simulatorcore SoQt::SoQt

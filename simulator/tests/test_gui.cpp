@@ -700,7 +700,7 @@ int main(int argc, char** argv) {
         // a process: starts afresh on the lattice and is led along its path
         explorer->play("melt");
         CHECK(explorer->playing());
-        CHECK_CLOSE(explorer->run()->config().density, 0.98, 1e-12);
+        CHECK_CLOSE(explorer->run()->config().density, 0.99, 1e-12);
         CHECK(spin([&] { return explorer->run()->wantedTemperature() > 0.75; }, 60000));   // it has set off
         CHECK(explorer->stage()->trackShown() && explorer->stage()->diagram()->tracks().back().path.size() > 1);   // a process draws its path
         CHECK(explorer->playing());

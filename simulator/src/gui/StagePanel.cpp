@@ -2,6 +2,8 @@
 #include "Chart.h"
 #include "Visualization/MoleculeScene.h"
 #include "MoleculeViewer.h"
+#include "CutoffBar.h"
+#include "System.h"
 #ifdef ARGON_OFFSCREEN
 #include "Visualization/OffscreenRenderer.h"
 #include <Inventor/nodes/SoSeparator.h>
@@ -149,15 +151,25 @@ protected:
         const double left = 14, room = width() - left - 4;
         // foot of the column: length of the scale bar and the cell edge
         if (_bar > 0) {
+            // a short line beside a name: the colour of that bar in the picture
+            struct Row {
+                QString name, value;
+                QColor line;
+            };
             double y = height() - 74;
-            for (const auto& [name, value] : {std::pair<QString, QString>{"SCALE BAR", QString("%1 nm").arg(_bar)},
-                                              std::pair<QString, QString>{"CELL EDGE", QString("%1 nm").arg(_edge, 0, 'f', 2)}}) {
+            for (const Row& row : {Row{"INTERACTION RANGE", QString("%1 nm").arg(0.3405 * System::CUTOFF, 0, 'f', 2), Theme::TEXT},
+                                   Row{"CELL EDGE", QString("%1 nm").arg(_edge, 0, 'f', 2), QColor()}}) {
                 painter.setFont(Theme::caps(8));
                 painter.setPen(Theme::FAINT);
-                painter.drawText(QRectF(left, y, room, 14), Qt::AlignLeft | Qt::AlignVCenter, name);
+                painter.drawText(QRectF(left, y, room, 14), Qt::AlignLeft | Qt::AlignVCenter, row.name);
+                if (row.line.isValid()) {
+                    const double x = left + QFontMetricsF(painter.font()).horizontalAdvance(row.name) + 8;
+                    painter.setPen(QPen(row.line, 2));
+                    painter.drawLine(QPointF(x, y + 7), QPointF(x + 16, y + 7));
+                }
                 painter.setFont(Theme::figures(13));
                 painter.setPen(Theme::TEXT);
-                painter.drawText(QRectF(left, y + 14, room, 20), Qt::AlignLeft | Qt::AlignVCenter, value);
+                painter.drawText(QRectF(left, y + 14, room, 20), Qt::AlignLeft | Qt::AlignVCenter, row.value);
                 y += 38;
             }
         }
@@ -171,14 +183,14 @@ protected:
         double y = 8;
         for (size_t i = 0; i < _items.size(); ++i) {
             painter.setFont(Theme::caps(8));
-            painter.setPen(i == 0 ? Theme::ACCENT : Theme::FAINT);
+            painter.setPen(Theme::FAINT);
             painter.drawText(QRectF(left, y, room, 14), Qt::AlignLeft | Qt::AlignVCenter, _items[i].first);
             y += 15;
-            QFont value = Theme::figures(i == 0 ? 20 : 14);
+            QFont value = Theme::figures(14);
             while (QFontMetricsF(value).horizontalAdvance(_items[i].second) > room && value.pointSizeF() > 8) value.setPointSizeF(value.pointSizeF() - 0.5);
             painter.setFont(value);
             painter.setPen(Theme::TEXT);
-            const double tall = i == 0 ? 28 : 21;
+            const double tall = 21;
             painter.drawText(QRectF(left, y, room, tall), Qt::AlignLeft | Qt::AlignVCenter, _items[i].second);
             y += tall + 9;
         }
@@ -293,6 +305,7 @@ void StagePanel::drawOffScreen() {
 #ifdef ARGON_OFFSCREEN
     if (_scene) return;
     _scene = std::make_unique<MoleculeScene>();
+    _scene->setScaleBarShown(false);   // the interaction range gives the scale
     _scene->setImages(_images);
     _scene->select(_probe);
     _scene->setBoxColour({0.55f, 0.62f, 0.78f});
@@ -327,7 +340,10 @@ void StagePanel::drawAtoms(const Frame& frame) {
     _scene->setAtomRadius(MoleculeViewer::radiusFor(frame.boxLength));
     _scene->showAtoms(frame.positions, frame.boxLength);
     _scene->colourAtoms(AtomColours::of(frame, _colouring));
+    if (!_cutoff) _cutoff = std::make_unique<CutoffBar>();
+    _cutoff->place(*_scene);
     SoSeparator* scene = _scene->withCamera(_azimuth, _elevation);
+    scene->addChild(_cutoff->node());
     _picture->setPixmap(QPixmap::fromImage(_renderer->render(scene, Theme::BACKGROUND)));
     scene->unref();
 #else
@@ -352,6 +368,22 @@ QString StagePanel::caption() const {
 void StagePanel::newScale() {
     _trail.clear();   // a new simulation: the probed atom has not been anywhere yet
     _trailBegun = false;
+    if (_viewer) _viewer->scene().forgetScale();
+    if (_scene) _scene->forgetScale();
+}
+
+void StagePanel::setBoxChanging(bool changing) {
+    _boxChanging = changing;
+    if (!changing || !_trailBegun) return;
+    _trail.clear();   // the old places were in another box
+    _trailBegun = false;
+    if (_viewer) _viewer->scene().setTrail({});
+    if (_scene) _scene->setTrail({});
+}
+
+void StagePanel::fitBox(double boxLength) {
+    const MoleculeScene* scene = _viewer ? &_viewer->scene() : _scene.get();
+    if (!scene || !(boxLength > 0) || scene->referenceLength() < 1.03 * boxLength) return;
     if (_viewer) _viewer->scene().forgetScale();
     if (_scene) _scene->forgetScale();
 }
@@ -408,7 +440,7 @@ void StagePanel::followProbe(const Frame& frame) {
         return;
     }
     const size_t i = size_t(_probe);
-    if (!_trailBegun || frame.sample.step != _trailStep) {
+    if (!_boxChanging && (!_trailBegun || frame.sample.step != _trailStep)) {
         if (_trailBegun && frame.sample.step < _trailStep) _trail.clear();   // gone back in time: the trail starts again
         _trail.push_back(frame.positions[i]);
         if (_trail.size() > 400) _trail.erase(_trail.begin(), _trail.begin() + 100);
@@ -426,12 +458,11 @@ void StagePanel::followProbe(const Frame& frame) {
     // in SI units: sigma is 0.3405 nm, and one unit of velocity is sigma / t0 = 158.4 m/s
     const Eigen::Vector3d r = 0.3405 * frame.positions[i];
     std::vector<std::pair<QString, QString>> items = {
-        {"ATOM", QString::number(_probe + 1)},
         {"POSITION", QString("%1  %2  %3 nm").arg(r[0], 0, 'f', 2).arg(r[1], 0, 'f', 2).arg(r[2], 0, 'f', 2)},
     };
     if (i < frame.speed2.size()) items.push_back({"SPEED", QString("%1 m/s").arg(158.4 * std::sqrt(double(frame.speed2[i])), 0, 'f', 0)});
     if (i < frame.travel.size()) items.push_back({"DISPLACEMENT", QString("%1 nm").arg(0.3405 * double(frame.travel[i]), 0, 'f', 2)});
-    if (i < frame.neighbours.size()) items.push_back({"COORDINATION", QString::number(int(frame.neighbours[i]))});
+    if (i < frame.neighbours.size()) items.push_back({QString::fromUtf8("COORDINATION  r < 1.35 \u03c3"), QString::number(int(frame.neighbours[i]))});
     // epsilon = k * 119.8 K = 1.654e-21 J, and epsilon / sigma = 4.858e-12 N
     const Felt f = felt(frame, i);
     items.push_back({"FORCE", QString("%1 pN").arg(4.858 * f.force.norm(), 0, 'f', 1)});
@@ -582,8 +613,8 @@ void StagePanel::redrawPath() {
     PhaseDiagramWidget::Track track{"", Theme::ACCENT, {}, true};
     Chart::Series energy{"", Theme::WHITE, {}, 1.6, true};
     const QColor second(138, 146, 160);   // the second curve: grey beside white, so that the blue is left to where the system is
-    Chart::Series order{"bond order Q6", second, {}, 1.6, true};
-    Chart::Series near{"coordination / 12", Theme::WHITE, {}, 1.6, true};
+    Chart::Series order{"bond order Q6 (fcc = 1)", second, {}, 1.6, true};
+    Chart::Series near{"coordination (1.35 sigma) / 12", Theme::WHITE, {}, 1.6, true};   // the key is in capitals: no sigma sign
     for (size_t i = 0; i < n; ++i) {
         const double x = squeezing ? mean(i, &Point::density) : mean(i, &Point::temperature);
         track.path.push_back(QPointF(mean(i, &Point::density), mean(i, &Point::temperature)));
@@ -730,7 +761,7 @@ void StagePanel::showFrame(const Frame& frame) {
          _settling ? Theme::FAINT : Theme::TEXT},
         {"EQUILIBRIUM PHASE", PhaseDiagram::name(phase), "phase diagram prediction at this state", phaseColour},
         {"OBSERVED STRUCTURE", describe(frame),
-         QString("Q6 %1  |  coordination %2").arg(s.order, 0, 'f', 2).arg(near, 0, 'f', 1), Theme::WHITE},
+         QString::fromUtf8("Q6 %1 (fcc = 1)  |  coordination %2 (r < 1.35 \u03c3)").arg(s.order, 0, 'f', 2).arg(near, 0, 'f', 1), Theme::WHITE},
     };
     if (_hasCompanion && !_beside.empty()) {
         // the companion's potential energy, as a mean over its last moments at this state

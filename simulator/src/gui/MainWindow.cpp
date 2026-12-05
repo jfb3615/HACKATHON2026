@@ -20,11 +20,12 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSlider>
-#include <QSpinBox>
 #include <QSplitter>
 #include <QShortcut>
 #include <QStatusBar>
 #include <QTabWidget>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QTabBar>
 #include <QTableWidget>
 #include <QTimer>
@@ -36,7 +37,6 @@
 #include <chrono>
 #include <cmath>
 #include <exception>
-#include <thread>
 
 namespace {
 
@@ -86,6 +86,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
     _pages->addTab(_explorer, "EXPLORE");
     _pages->addTab(splitter, "EXPERIMENTS");
     _pages->tabBar()->setFont(Theme::caps(9));
+    // a ? in a circle at the top right of both pages: the project on GitHub
+    QToolButton* help = new QToolButton;
+    help->setObjectName("help");
+    help->setText("?");
+    help->setFont(Theme::caps(10));
+    help->setFixedSize(24, 24);
+    help->setCursor(Qt::PointingHandCursor);
+    help->setToolTip("The project on GitHub: the code and how to use the simulator.");
+    help->setStyleSheet("QToolButton { color: #eceff4; border: 1px solid #767e8c; border-radius: 12px; background: transparent; }"
+                        "QToolButton:hover { border-color: #eceff4; }");
+    connect(help, &QToolButton::clicked, this, [] { QDesktopServices::openUrl(QUrl("https://github.com/jfb3615/HACKATHON2026")); });
+    QWidget* corner = new QWidget;
+    QHBoxLayout* cornerLayout = new QHBoxLayout(corner);
+    cornerLayout->setContentsMargins(0, 4, 14, 4);
+    cornerLayout->addWidget(help);
+    _pages->setCornerWidget(corner, Qt::TopRightCorner);
     setCentralWidget(_pages);
     _bar->setVisible(false);   // the buttons belong to the bench
     connect(_pages, &QTabWidget::currentChanged, this, [this](int page) {
@@ -104,7 +120,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
     _benchIntro = new Intro(this, {
         {"Runs", "ADD puts runs on the list: the handout states, the processes, one run or a configuration file.",
          "", Intro::Event::NONE, [=, this] { return of(_addButton); }},
-        {"Execution", "START runs the list, one thread per run. PARALLEL RUNS sets how many at once.",
+        {"Execution", "START runs the list, each run in a thread of its own.",
          "", Intro::Event::NONE, [=, this] { return ofAction(_startAction).united(ofAction(_removeAction)); }},
         {"Status", "One row per run. Select a row to inspect it.",
          "", Intro::Event::NONE, [=, this] { return of(_table); }},
@@ -176,7 +192,7 @@ void MainWindow::buildToolBar() {
     add->setToolTipsVisible(true);
     bar->addSeparator();
     _startAction = button("START", &MainWindow::startAll,
-           "Queue all runs that are ready. Concurrency is limited by PARALLEL RUNS.");
+           "Queue all runs that are ready.");
     _pauseAction = button("PAUSE", &MainWindow::pauseOrResume,
            "Suspend or resume all runs.");
     button("STOP", &MainWindow::stopAll,
@@ -189,19 +205,6 @@ void MainWindow::buildToolBar() {
     file->addAction("EXPORT RESULTS...", this, &MainWindow::saveResults)
         ->setToolTip("Write all measurements to a folder:\nsummary.csv, a README.txt on every column and, per run,\nseries.csv, rdf.csv, final.xyz, frames.bin and its own run.cfg.");
     file->setToolTipsVisible(true);
-    QWidget* gap = new QWidget;
-    gap->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-    bar->addWidget(gap);
-    QLabel* parallel = new QLabel("PARALLEL RUNS  ");
-    parallel->setFont(Theme::caps(8));
-    bar->addWidget(parallel);
-    _threads = new QSpinBox;
-    _threads->setFont(Theme::font(11));
-    _threads->setToolTip("How many runs are computed at the same time, each in a thread of its own.");
-    _threads->setRange(1, int(std::max(1u, std::thread::hardware_concurrency())));
-    _threads->setValue(int(_manager.maxThreads()));
-    connect(_threads, &QSpinBox::valueChanged, this, [this](int n) { _manager.setMaxThreads(static_cast<unsigned int>(n)); });
-    bar->addWidget(_threads);
     // every button of the bar in the same type: the ones that open a menu and the ones that act
     for (QToolButton* each : bar->findChildren<QToolButton*>()) each->setFont(Theme::caps(9));
 }
@@ -287,10 +290,12 @@ void MainWindow::buildTabs() {
     film->addWidget(_processLabel);
     _processSlider = new QSlider(Qt::Horizontal);
     _processSlider->setEnabled(false);
-    connect(_processSlider, &QSlider::sliderMoved, this, [this] {
+    auto look = [this] {
         _processFollows = false;
         updateProcess();
-    });
+    };
+    connect(_processSlider, &QSlider::sliderMoved, this, look);
+    connect(_processSlider, &QSlider::sliderPressed, this, look);   // a click on the line
     film->addWidget(_processSlider, 1);
     QPushButton* now = new QPushButton("Newest");
     connect(now, &QPushButton::clicked, this, [this] {

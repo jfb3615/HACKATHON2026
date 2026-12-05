@@ -24,6 +24,7 @@ void RunConfig::validate() const {
     if (!(displacement > 0)) fail("displacement must be positive");
     if (endTemperature < 0) fail("endtemperature cannot be negative");
     if (endDensity < 0) fail("enddensity cannot be negative");
+    if (!(ramp > 0 && ramp <= 1)) fail("ramp must be above 0 and at most 1");
     if (frames > 100000) fail("frames must be at most 100000");
     if (pace < 0) fail("pace cannot be negative");
     if (thermostat != "rescale" && thermostat != "langevin") fail("thermostat must be rescale or langevin");
@@ -76,34 +77,32 @@ RunConfig process(const std::string& name) {
     c.frames = 300;
     c.warmup = 6000;
     c.production = 120000;
+    c.ramp = 0.75;                     // the last quarter at the end state, where a liquid has time to crystallise
     if (name == "melt") {              // solid of the handout, heated
         c.temperature = 0.584;
-        c.density = 0.98;
+        c.density = 0.99;
         c.endTemperature = 2.0;
     } else if (name == "freeze") {     // back down from the melt
         c.temperature = 2.0;
-        c.density = 0.98;
+        c.density = 0.99;
         c.endTemperature = 0.584;
     } else if (name == "condense") {   // through the top of the liquid-gas region
         c.temperature = 1.6;
         c.density = 0.30;
         c.endTemperature = 0.70;
-        c.cells = 5;
     } else if (name == "evaporate") {
         c.temperature = 0.70;
         c.density = 0.30;
         c.endTemperature = 1.6;
-        c.cells = 5;
     } else if (name == "compress") {   // along an isotherm below the critical point
         c.temperature = 1.0;
         c.density = 0.02;
         c.endDensity = 0.80;
         c.start = "random";
-        c.cells = 5;
     } else if (name == "isobar") {     // the solid heated at the 10 bar of the handout: the box is free to grow
         c.temperature = 0.45;
-        c.density = 0.98;
-        c.endTemperature = 1.05;
+        c.density = 1.02;
+        c.endTemperature = 0.95;           // argon boils at about 1.0 (120 K) at this pressure
         c.barostat = true;
         c.pressure = 0.0239;
         c.thermostat = "langevin";
@@ -178,6 +177,7 @@ void set(RunConfig& c, const std::string& key, const std::string& value) {
     else if (key == "displacement") c.displacement = number(value);
     else if (key == "endtemperature") c.endTemperature = number(value);
     else if (key == "enddensity") c.endDensity = number(value);
+    else if (key == "ramp") c.ramp = number(value);
     else if (key == "frames") c.frames = static_cast<unsigned int>(whole(value));
     else if (key == "pace") c.pace = number(value);
     else if (key == "friction") c.friction = number(value);
@@ -267,6 +267,7 @@ void writeConfig(std::ostream& out, const std::vector<RunConfig>& runs) {
         if (c.method != "MD") out << "displacement = " << c.displacement << "\n";
         if (c.endTemperature > 0) out << "endtemperature = " << c.endTemperature << "\n";
         if (c.endDensity > 0) out << "enddensity   = " << c.endDensity << "\n";
+        if (c.ramp < 1) out << "ramp         = " << c.ramp << "\n";
         if (c.frames > 0) out << "frames       = " << c.frames << "\n";
         if (c.pace > 0) out << "pace         = " << c.pace << "\n";
         if (c.thermostat != "rescale") out << "thermostat   = " << c.thermostat << "\nfriction     = " << c.friction << "\n";

@@ -12,6 +12,7 @@
 class Chart;
 class MoleculeScene;
 class MoleculeViewer;
+class CutoffBar;
 class OffscreenRenderer;
 class QLabel;
 class QStackedLayout;
@@ -38,6 +39,10 @@ public:
 
     // Begin a new picture of the atoms
     void newScale();
+    // while the box is taken to a new density the probe leaves no trail
+    void setBoxChanging(bool changing);
+    // the view fitted again to a box that has shrunk since the scale was set
+    void fitBox(double boxLength);
     // Draw the periodic images of the box round it
     void setImages(int boxesASide);
     // The probe: one atom singled out (its number, from 0; -1 for none)
@@ -119,6 +124,7 @@ private:
     void drawAtoms(const Frame& frame);
 
     MoleculeViewer* _viewer = nullptr;
+    std::unique_ptr<CutoffBar> _cutoff;             // drawn with _scene
     std::unique_ptr<MoleculeScene> _scene;          // for pictures without a screen
     std::unique_ptr<OffscreenRenderer> _renderer;
     double _azimuth = 32.0, _elevation = 22.0;
@@ -132,6 +138,7 @@ private:
     std::vector<Eigen::Vector3d> _trail;      // where the probed atom has been, oldest first
     unsigned long _trailStep = 0;             // the step of the last place in it
     bool _trailBegun = false;
+    bool _boxChanging = false;
     QString _title;             // the caption as it was given; it is shown in capitals
     ColourScale* _scale;
     PhaseDiagramWidget* _diagram;

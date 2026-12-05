@@ -16,7 +16,6 @@ class Intro;
 class QAction;
 class QLabel;
 class QSlider;
-class QSpinBox;
 class QTabWidget;
 class QTableWidget;
 class QTimer;
@@ -120,7 +119,6 @@ private:
     Intro* _benchIntro = nullptr;
     bool _introduce = false;        // whether the bench introduces itself when first opened
     bool _introduced = false;
-    QSpinBox* _threads;
     QLabel* _status;
 
     std::unique_ptr<SeriesPlot> _temperaturePlot, _energyPlot, _pressurePlot, _extraPlot, _rdfPlot, _correlationPlot;

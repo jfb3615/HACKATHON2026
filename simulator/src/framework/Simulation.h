@@ -24,7 +24,7 @@ struct Sample {
     // filled in by the Run, for following a system from one phase to another
     double density = 0;           // N / V at this moment
     double wanted = 0;            // the temperature the run asks for at this moment
-    double order = 0;             // how crystalline (bond order Q6): 1 for perfect fcc, about 0 for a fluid
+    double order = 0;             // how crystalline: bond order Q6 over that of perfect fcc, so 1 for fcc and about 0 for a fluid
     double neighbours = 0;        // mean number of atoms within the cutoff of an atom
 };
 

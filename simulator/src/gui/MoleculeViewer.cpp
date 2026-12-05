@@ -11,6 +11,7 @@
 #include <QEvent>
 #include <QLabel>
 #include <QMouseEvent>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
@@ -47,12 +48,21 @@ MoleculeViewer::MoleculeViewer(QWidget* parent) : QWidget(parent) {
     _viewer->setBackgroundColor(SbColor(float(Theme::BACKGROUND.redF()), float(Theme::BACKGROUND.greenF()),
                                         float(Theme::BACKGROUND.blueF())));
     _viewer->setTransparencyType(SoGLRenderAction::SORTED_OBJECT_BLEND);   // faded atoms see-through
-    _viewer->setSceneGraph(_scene.root());
+    _scene.setScaleBarShown(false);   // the interaction range gives the scale
+    _root = new SoSeparator;
+    _root->ref();
+    _root->addChild(_scene.root());
+    _root->addChild(_cutoff.node());
+    _viewer->setSceneGraph(_root);
     _viewer->setEventCallback(&MoleculeViewer::onEvent, this);
+    _glider = new QTimer(this);
+    _glider->setInterval(16);
+    connect(_glider, &QTimer::timeout, this, &MoleculeViewer::glide);
 }
 
 MoleculeViewer::~MoleculeViewer() {
     delete _viewer;   // lets go of the scene graph before _scene does
+    _root->unref();
 }
 
 // atoms at their true size: a sphere of diameter sigma, in a gas as in a crystal
@@ -68,6 +78,7 @@ void MoleculeViewer::showFrame(const Frame& frame, Colouring colouring) {
 void MoleculeViewer::showAtoms(const std::vector<Eigen::Vector3d>& positions, double boxLength) {
     _scene.setAtomRadius(radiusFor(boxLength));
     _scene.showAtoms(positions, boxLength);
+    _cutoff.place(_scene);
     _numbers->setText(QString("%1 ATOMS   L = %2").arg(positions.size()).arg(boxLength, 0, 'f', 2));
     aim();
 }
@@ -95,12 +106,37 @@ void MoleculeViewer::aim() {
     if (camera->isOfType(SoPerspectiveCamera::getClassTypeId()))
         angle = static_cast<SoPerspectiveCamera*>(camera)->heightAngle.getValue();
     const double reach = 0.5 * std::sqrt(3.0) * seen + _scene.atomRadius();
-    const double distance = reach / std::sin(0.5 * angle);
-    camera->position = middle + towards * float(distance);
-    camera->pointAt(middle, SbVec3f(0, 1, 0));
-    camera->focalDistance = float(distance);   // the examiner turns round the middle of the box
+    _distance = reach / std::sin(0.5 * angle);
+    const bool first = _aimedSeen < 0;
     _aimedSeen = seen;
     _aimedBox = L;
+    if (first) {   // the first look is taken at once
+        camera->position = middle + towards * float(_distance);
+        camera->pointAt(middle, SbVec3f(0, 1, 0));
+        camera->focalDistance = float(_distance);
+        return;
+    }
+    if (!_glider->isActive()) _glider->start();
+    glide();
+}
+
+// The camera moves a tenth of the way left each frame: there in under a second, slowing down as it arrives
+void MoleculeViewer::glide() {
+    SoCamera* camera = _viewer->getCamera();
+    const double L = _scene.boxLength();
+    if (!camera || L <= 0) return _glider->stop();
+    const SbVec3f middle(float(L / 2), float(L / 2), float(L / 2));
+    SbVec3f towards;
+    camera->orientation.getValue().multVec(SbVec3f(0, 0, 1), towards);   // as the user has turned it
+    const double now = (camera->position.getValue() - middle).length();
+    double next = now + (_distance - now) / 10.0;
+    if (std::fabs(_distance - next) < 1e-3 * _distance) {
+        next = _distance;
+        _glider->stop();
+    }
+    camera->position = middle + towards * float(next);
+    camera->pointAt(middle, SbVec3f(0, 1, 0));
+    camera->focalDistance = float(next);   // the examiner turns round the middle of the box
 }
 
 // A double click picks the atom under the mouse

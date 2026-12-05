@@ -12,6 +12,8 @@
 #include <QPalette>
 #include <QString>
 #include <QStringList>
+#include <QProxyStyle>
+#include <QSlider>
 #include <QStyleFactory>
 
 namespace Theme {
@@ -110,9 +112,25 @@ inline QFont figures(double points) {
 }
 
 // The whole application in this look: palette and style sheet
+// Sliders: a click on the line jumps there, and the mouse turns into a hand over them
+class SliderStyle : public QProxyStyle {
+public:
+    using QProxyStyle::QProxyStyle;
+    int styleHint(StyleHint hint, const QStyleOption* option = nullptr, const QWidget* widget = nullptr,
+                  QStyleHintReturn* returned = nullptr) const override {
+        if (hint == SH_Slider_AbsoluteSetButtons) return Qt::LeftButton;
+        return QProxyStyle::styleHint(hint, option, widget, returned);
+    }
+    void polish(QWidget* widget) override {
+        QProxyStyle::polish(widget);
+        if (qobject_cast<QSlider*>(widget)) widget->setCursor(Qt::PointingHandCursor);
+    }
+    using QProxyStyle::polish;
+};
+
 inline void apply(QApplication& app) {
     loadFonts();
-    app.setStyle(QStyleFactory::create("Fusion"));
+    app.setStyle(new SliderStyle(QStyleFactory::create("Fusion")));
     QPalette p;
     p.setColor(QPalette::Window, BACKGROUND);
     p.setColor(QPalette::WindowText, TEXT);
@@ -168,7 +186,8 @@ inline void apply(QApplication& app) {
         QSlider { background: transparent; }
         QSlider::groove:horizontal { height: 1px; background: #343a46; }
         QSlider::sub-page:horizontal { height: 1px; background: #eceff4; }
-        QSlider::handle:horizontal { width: 3px; margin: -7px 0; background: #eceff4; }
+        QSlider::handle:horizontal { width: 10px; margin: -7px 0; border-radius: 3px; background: #eceff4; }
+        QSlider::handle:horizontal:hover { background: #ffffff; }
         QSlider::handle:horizontal:disabled { background: #464c58; }
         QSlider::sub-page:horizontal:disabled { background: #343a46; }
 

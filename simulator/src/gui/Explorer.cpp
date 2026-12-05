@@ -34,7 +34,8 @@
 namespace {
 
 const int FILM_LENGTH = 1500;          // frames kept, ten a second
-const unsigned long HOLD = 6000;       // steps a process waits at its start before it sets off
+const unsigned long HOLD = 2000;       // steps a process waits at its start before it sets off
+const unsigned long RAMP = 36000;      // steps a process takes on the way, half a minute at the speed of 256 atoms
 
 QString captionOf(const std::string& process) {
     if (process == "melt") return "Isochoric heating: solid to fluid";
@@ -175,28 +176,6 @@ void Explorer::buildControls() {
     top->addWidget(_pause);
     rule(top);
 
-    struct State {
-        const char* text;
-        double density, temperature;
-        const char* caption;
-    };
-    // liquid and solid at the densities where the model has the 1 and 0.5 MPa
-    QPushButton* initial = button("INITIAL STATE", "Reinitialise the system at one of the three states of the handout,\nor from a saved configuration.");
-    QMenu* states = new QMenu(initial);
-    for (const State& s : {State{"SOLID  70 K", 0.9898, 0.584, "Solid argon at 70 K"}, State{"LIQUID  90 K", 0.8232, 0.751, "Liquid argon at 90 K"},
-                           State{"GAS  100 K", 0.0029, 0.835, "Argon gas at 100 K"}}) {
-        const double density = s.density, temperature = s.temperature;
-        const QString caption = s.caption;
-        connect(states->addAction(s.text), &QAction::triggered, this, [this, density, temperature, caption] { startAt(density, temperature, caption); });
-    }
-    states->addSeparator();
-    // a configuration: the final.xyz that every run writes, with atoms, velocities
-    connect(states->addAction("LOAD STATE..."), &QAction::triggered, this, [this] {
-        const QString path = QFileDialog::getOpenFileName(this, "Load configuration", QString(), "Configuration (*.xyz);;All files (*)");
-        if (!path.isEmpty()) startFrom(path);
-    });
-    initial->setMenu(states);
-    top->addWidget(initial);
     QPushButton* process = button("PROCESS", "Reinitialise the system and drive it across a phase boundary along a defined path.");
     process->setObjectName("process");
     QMenu* processes = new QMenu(process);
@@ -211,6 +190,7 @@ void Explorer::buildControls() {
     _temperature->setToolTip("Heat-bath temperature.");
     _temperatureLabel = reading(48);
     connect(_temperature, &QSlider::sliderMoved, this, [this](int v) { steer(densityOf(_density->value()), v / 100.0); });
+    connect(_temperature, &QSlider::sliderPressed, this, [this] { steer(densityOf(_density->value()), _temperature->value() / 100.0); });   // a click on the line
     top->addWidget(_temperature, 1);
     top->addWidget(_temperatureLabel);
 
@@ -220,6 +200,7 @@ void Explorer::buildControls() {
     _density->setToolTip("Target density. The cell is rescaled gradually.");
     _densityLabel = reading(84);
     connect(_density, &QSlider::sliderMoved, this, [this](int v) { steer(densityOf(v), _temperature->value() / 100.0); });
+    connect(_density, &QSlider::sliderPressed, this, [this] { steer(densityOf(_density->value()), _temperature->value() / 100.0); });
     top->addWidget(_density, 1);
     top->addWidget(_densityLabel);
     rule(top);
@@ -345,10 +326,6 @@ void Explorer::buildControls() {
         "The images repeat the same atoms; no additional atoms are simulated.");
     connect(_images, &QComboBox::currentIndexChanged, this, [this](int index) { _stage->setImages(index == 2 ? 5 : index == 1 ? 3 : 1); });
     shown->addWidget(_images);
-    QPushButton* fit = button("FIT", "Rescale the view to the current cell. Atoms remain at true scale.\n"
-        "The mouse wheel zooms at any time.");
-    connect(fit, &QPushButton::clicked, this, [this] { _stage->newScale(); });
-    shown->addWidget(fit);
     rule(shown);
 
     shown->addStretch(1);
@@ -363,13 +340,15 @@ void Explorer::buildControls() {
     _timeline = new QSlider(Qt::Horizontal);
     _timeline->setRange(0, 0);
     _timeline->setToolTip("The last 2.5 minutes are recorded. Drag back to look at them;\nthe simulation waits meanwhile.");
-    connect(_timeline, &QSlider::sliderMoved, this, [this](int index) {
+    auto lookAt = [this](int index) {
         if (index < 0 || index >= int(_film.size())) return;
         lookBack();
         _stage->setPath(_film, size_t(index), std::min(_trackFrom, size_t(index)));
         _stage->showFrame(_film[size_t(index)]);
         showWhere();
-    });
+    };
+    connect(_timeline, &QSlider::sliderMoved, this, lookAt);
+    connect(_timeline, &QSlider::sliderPressed, this, [this, lookAt] { lookAt(_timeline->value()); });
     bottom->addWidget(_timeline, 1);
     _where = reading(84);
     bottom->addWidget(_where);
@@ -596,6 +575,7 @@ void Explorer::startShadow() {
 void Explorer::play(const std::string& name) {
     try {
         _script = process(name);
+        _script.ramp = 1.0;   // live, the system stays at the end state once it is there
     } catch (const std::exception& e) {
         _status->setText(e.what());
         return;
@@ -841,7 +821,7 @@ void Explorer::tick() {
     // a process being played: lead the system along its path, by the number of steps it has done
     if (_playing) {
         const unsigned long step = _run->step();
-        const double fraction = step <= _holdSteps ? 0.0 : std::min(1.0, double(step - _holdSteps) / double(_script.production));
+        const double fraction = step <= _holdSteps ? 0.0 : std::min(1.0, double(step - _holdSteps) / double(RAMP));
         const double temperature = _script.temperatureAt(fraction);
         const double density = _script.barostat ? _run->lastFrame().sample.density : _script.densityAt(fraction);
         steerRun(density, temperature);
@@ -853,7 +833,7 @@ void Explorer::tick() {
         } else if (fraction > 0) {
             _status->setText(QString("Scenario %1 %").arg(100 * fraction, 0, 'f', 0));
         } else {
-            _status->setText("Equilibrating at initial state");
+            _status->setText("Equilibrating at the start");
         }
     }
 
@@ -893,6 +873,12 @@ void Explorer::tick() {
         }
         _timeline->setRange(0, int(_film.size()) - 1);
         if (_following) _timeline->setValue(int(_film.size()) - 1);
+    }
+    // while the box goes to a new density the probe draws no trail; once it is there the view fits it again
+    if (_following && !_opened) {
+        const bool changing = !_hold->isChecked() && std::fabs(frame.sample.density / _run->wantedDensity() - 1.0) > 1e-3;
+        _stage->setBoxChanging(changing);
+        if (!changing) _stage->fitBox(frame.boxLength);
     }
     if (_following) _stage->showFrame(frame);
 }

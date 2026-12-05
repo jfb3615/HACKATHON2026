@@ -543,6 +543,16 @@ int main() {
             CHECK(c.process() && c.frames > 0);
         }
         CHECK_THROWS(process("boil"), std::invalid_argument);
+        // a ramp: the state arrives early and stays there
+        RunConfig ramped = process("freeze");
+        CHECK_CLOSE(ramped.temperatureAt(0.375), 0.5 * (2.0 + 0.584), 1e-12);
+        CHECK_CLOSE(ramped.temperatureAt(0.9), 0.584, 1e-12);
+        std::ostringstream rampOut;
+        writeConfig(rampOut, {ramped});
+        std::istringstream rampIn(rampOut.str());
+        CHECK(readConfig(rampIn)[0].ramp == 0.75);
+        ramped.ramp = 0;
+        CHECK_THROWS(ramped.validate(), std::invalid_argument);
         RunConfig bad = small("MD", 10, 10);
         bad.endTemperature = -1;
         CHECK_THROWS(bad.validate(), std::invalid_argument);

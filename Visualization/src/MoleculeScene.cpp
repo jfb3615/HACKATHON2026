@@ -196,13 +196,22 @@ double MoleculeScene::roundLength(double nanometres) {
     return (digits >= 5 ? 5 : digits >= 2 ? 2 : 1) * power;
 }
 
+void MoleculeScene::setScaleBarShown(bool shown) {
+    _barShown = shown;
+    if (_barNode && !shown) {
+        _root->removeChild(_barNode);
+        _barNode = nullptr;
+    }
+    placeBar();
+}
+
 // The bar runs along the front bottom edge of what is shown, a little below it
 void MoleculeScene::placeBar() {
     const double edge = _boxLength * _side;
     if (edge <= 0) return;
     const double seen = std::max(edge, referenceLength() * _side);
     _bar = roundLength(0.5 * seen * SIGMA_NM) / SIGMA_NM;
-    if (!(_bar > 0)) return;
+    if (!(_bar > 0) || !_barShown) return;
 
     const float lo = float(-0.5 * (_side - 1) * _boxLength);
     const float y = lo - float(0.05 * seen), tick = float(0.015 * seen);

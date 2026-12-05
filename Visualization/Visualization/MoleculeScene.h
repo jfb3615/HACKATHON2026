@@ -49,6 +49,7 @@ public:
     // scale bar in sigma: a round number of nm, at most half of what is shown
     double scaleBar() const { return _bar; }
     static double roundLength(double nanometres);
+    void setScaleBarShown(bool shown);   // drawn unless turned off
 
     // the atom at a pixel of a picture, -1 for none
     int pick(SoNode* scene, int width, int height, int x, int y, double radius = 4.0) const;
@@ -94,6 +95,7 @@ private:
 
     SoSeparator* _root = nullptr;
     double _bar = 0;
+    bool _barShown = true;
     double _brightness = 1.0;
     int _selected = -1;
     int _trailPieces = 0;
