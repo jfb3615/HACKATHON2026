@@ -14,8 +14,8 @@ struct Sample {
 class Metropolis {
 public:
     // Constructs the Metropolis sampler for a physical system
-    // at the specified temperature.
-    Metropolis(Model& physicalSystem, double temperature);
+    // at the specified temperature. The same seed gives the same chain.
+    Metropolis(Model& physicalSystem, double temperature, unsigned int seed = 1);
 
     // Attempts to move a randomly selected particle.
     // Returns true if the proposed move is accepted and false otherwise.

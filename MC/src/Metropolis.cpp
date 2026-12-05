@@ -17,10 +17,10 @@
 
 // Constructor: initializes the Metropolis sampler for a given physical
 // system and temperature.
-Metropolis::Metropolis(Model& physicalSystem, double temperature)
+Metropolis::Metropolis(Model& physicalSystem, double temperature, unsigned int seed)
     : physicalSystem(physicalSystem),
       beta(0.0),
-      engine(std::random_device{}()),
+      engine(seed),
       uniform(0.0, 1.0),
       particle(0, physicalSystem.getN() - 1),
       displacement(0.0, 1.0)
