@@ -61,12 +61,16 @@ public:
 
 public slots:
     void newRun();
+    void editRun(int row);
     void addHackathonRuns();
     void addProcessRuns();
     void startAll();
     void pauseOrResume();
     void stopAll();
     void removeSelected();
+    void restartSelected();
+    std::vector<int> selectedRows() const;   // in order, only rows that have a run
+    void fillRow(int row);
     void openConfig();
     void saveConfig();
     void saveResults();
@@ -103,7 +107,6 @@ private:
     std::vector<Track> _tracks;
     std::future<std::vector<Summary>> _summaries;   // being worked out in another thread
     int _ticks = 0;
-    bool _paused = false;
 
     QTabWidget* _pages;
     Explorer* _explorer;
@@ -114,6 +117,7 @@ private:
     QAction* _pauseAction;
     QAction* _startAction = nullptr;
     QAction* _removeAction = nullptr;
+    QAction* _restartAction = nullptr;
     QWidget* _addButton = nullptr;
     QWidget* _fileButton = nullptr;
     Intro* _benchIntro = nullptr;

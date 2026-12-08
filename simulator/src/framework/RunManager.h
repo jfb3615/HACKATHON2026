@@ -16,6 +16,8 @@ public:
     // Adds a run and returns its index
     size_t add(const RunConfig& config);
     void remove(size_t index);        // stops it first
+    void replace(size_t index, const RunConfig& config);   // only a run that has not started
+    void restart(size_t index);       // stops it, forgets what it measured and queues it again from the start
     void clear();
 
     size_t size() const { return _entries.size(); }

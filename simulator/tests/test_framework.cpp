@@ -438,6 +438,37 @@ int main() {
         third.clear();
         CHECK(third.size() == 0);
 
+        // changing a run before it starts, and not after
+        RunManager fourth(probes.factory, 1);
+        fourth.add(c);
+        fourth.add(c);
+        RunConfig changed = c;
+        changed.temperature = 1.5;
+        fourth.replace(1, changed);
+        CHECK(fourth.size() == 2 && fourth.run(1).config().temperature == 1.5);
+        CHECK(fourth.run(1).config().name == "test-2");   // its own name is not taken by itself
+        RunConfig wrong = c;
+        wrong.method = "NOPE";
+        CHECK_THROWS(fourth.replace(1, wrong), std::invalid_argument);
+        CHECK(fourth.run(1).config().temperature == 1.5);   // the old run stays
+        fourth.startAll();
+        fourth.waitAll();
+        CHECK_THROWS(fourth.replace(0, changed), std::logic_error);
+
+        // a run that was stopped starts again from the beginning
+        RunManager fifth(probes.factory, 1);
+        fifth.add(slow);
+        fifth.startAll();
+        CHECK(waitFor([&] { return fifth.run(0).step() > 20; }));
+        fifth.stopAll();
+        fifth.waitAll();
+        CHECK(fifth.run(0).state() == Run::State::STOPPED);
+        fifth.restart(0);
+        CHECK(fifth.run(0).state() == Run::State::RUNNING || fifth.run(0).state() == Run::State::FINISHED);
+        CHECK(fifth.run(0).config().name == "test");
+        fifth.stopAll();
+        fifth.waitAll();
+
         RunManager automatic;
         CHECK(automatic.maxThreads() >= 1);
         CHECK(automatic.factory().knows("MD"));

@@ -1,4 +1,5 @@
 #include "RunManager.h"
+#include <stdexcept>
 #include <algorithm>
 #include <chrono>
 #include <thread>
@@ -29,6 +30,29 @@ size_t RunManager::add(const RunConfig& config) {
 void RunManager::remove(size_t index) {
     _entries.at(index).run->stop();
     _entries.erase(_entries.begin() + index);   // the destructor of Run waits for the thread
+}
+
+void RunManager::replace(size_t index, const RunConfig& config) {
+    Entry& entry = _entries.at(index);
+    if (entry.run->state() != Run::State::READY || entry.queued)
+        throw std::logic_error("RunManager: only a run that has not started can be changed");
+    RunConfig named = config;
+    auto taken = [&](const std::string& name) {
+        for (size_t i = 0; i < _entries.size(); ++i)
+            if (i != index && _entries[i].run->config().name == name) return true;
+        return false;
+    };
+    for (int k = 2; taken(named.name); ++k) named.name = config.name + "-" + std::to_string(k);
+    entry.run = std::make_unique<Run>(named, _factory);   // if the settings are wrong this throws and the old run stays
+}
+
+void RunManager::restart(size_t index) {
+    Entry& entry = _entries.at(index);
+    const RunConfig config = entry.run->config();
+    entry.queued = false;
+    entry.run->stop();
+    entry.run = std::make_unique<Run>(config, _factory);   // the old one waits for its thread
+    start(index);
 }
 
 void RunManager::clear() {

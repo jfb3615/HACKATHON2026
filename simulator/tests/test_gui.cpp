@@ -35,6 +35,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
 #include <QToolTip>
@@ -865,6 +866,97 @@ int main(int argc, char** argv) {
         CHECK(intro->active());
         window.pages()->setCurrentIndex(0);            // leaving the bench ends it
         CHECK(!intro->active());
+    }
+
+    section("a double click on a run shows its settings");
+    {
+        MainWindow window;
+        window.drawOffScreen();
+        window.resize(1440, 900);
+        window.show();
+        window.pages()->setCurrentIndex(1);
+        window.addRun(quick("first", "MD", 0.751, 0.82));
+        window.addRun(quick("second", "MC", 1.2, 0.5));
+        QTableWidget* table = window.findChild<QTableWidget*>("runs");
+        CHECK(table != nullptr);
+        // what the dialog shows, then a change saved from it
+        double shown = 0;
+        std::string method;
+        QTimer::singleShot(200, [&] {
+            RunDialog* dialog = qobject_cast<RunDialog*>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            shown = dialog->config().temperature;
+            method = dialog->config().method;
+            RunConfig c = dialog->config();
+            c.temperature = 1.3;
+            dialog->setConfig(c);
+            dialog->accept();
+        });
+        emit table->cellDoubleClicked(1, 0);
+        CHECK(std::fabs(shown - 1.2) < 1e-9 && method == "MC");
+        CHECK(window.manager().size() == 2);
+        CHECK(std::fabs(window.manager().run(1).config().temperature - 1.3) < 1e-9);
+        CHECK(table->item(1, 3)->text() == "1.3");
+        CHECK(window.manager().run(1).config().name == "second");
+        // a run that has ended: its settings come back, OK adds a new run and keeps the old one
+        window.startAll();
+        CHECK(spin([&] { return window.manager().run(0).ended(); }, 30000));
+        QTimer::singleShot(200, [&] {
+            if (RunDialog* dialog = qobject_cast<RunDialog*>(QApplication::activeModalWidget())) dialog->accept();
+        });
+        emit table->cellDoubleClicked(0, 0);
+        CHECK(window.manager().size() == 3);
+        CHECK(window.manager().run(0).ended());
+        CHECK(std::fabs(window.manager().run(2).config().temperature - 0.751) < 1e-9);
+        window.stopAll();
+    }
+
+    section("pause, resume, restart and remove several runs");
+    {
+        MainWindow window;
+        window.drawOffScreen();
+        window.resize(1440, 900);
+        window.show();
+        window.pages()->setCurrentIndex(1);
+        RunConfig slow = quick("slow", "MD", 0.751, 0.82);
+        slow.production = 400000;
+        for (int i = 0; i < 4; ++i) window.addRun(slow);
+        QTableWidget* table = window.findChild<QTableWidget*>("runs");
+        QAction* pause = nullptr;
+        for (QAction* a : window.findChild<QToolBar*>()->actions()) if (a->text() == "PAUSE") pause = a;
+        CHECK(pause != nullptr && !pause->isEnabled());   // nothing to pause yet
+        window.startAll();
+        CHECK(spin([&] { return window.manager().run(0).step() > 200; }, 30000));
+        pause->trigger();
+        CHECK(spin([&] { return window.manager().run(0).state() == Run::State::PAUSED; }, 5000));
+        spin([] { return false; }, 300);
+        CHECK(pause->text() == "RESUME");
+        const unsigned long held = window.manager().run(0).step();
+        pause->trigger();
+        CHECK(spin([&] { return window.manager().run(0).step() > held + 100; }, 10000));   // it goes on
+        spin([] { return false; }, 300);
+        CHECK(pause->text() == "PAUSE");
+        // paused, then stopped: the button does not stay on RESUME
+        pause->trigger();
+        CHECK(spin([&] { return window.manager().run(0).state() == Run::State::PAUSED; }, 5000));
+        window.stopAll();
+        CHECK(spin([&] { return window.manager().run(0).ended(); }, 10000));
+        spin([] { return false; }, 300);
+        CHECK(pause->text() == "PAUSE" && !pause->isEnabled());
+        // two rows selected with shift: both start again from the beginning
+        table->selectRow(1);
+        table->selectionModel()->select(table->model()->index(2, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+        window.restartSelected();
+        CHECK(window.manager().run(1).state() == Run::State::RUNNING && window.manager().run(2).state() != Run::State::STOPPED);
+        CHECK(window.manager().run(0).state() == Run::State::STOPPED && window.manager().run(3).state() == Run::State::STOPPED);
+        window.stopAll();
+        CHECK(spin([&] { return window.manager().run(1).ended() && window.manager().run(2).ended(); }, 10000));
+        // three rows removed at once
+        table->selectRow(0);
+        for (int row : {1, 3}) table->selectionModel()->select(table->model()->index(row, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+        window.removeSelected();
+        CHECK(window.manager().size() == 1 && table->rowCount() == 1);
+        CHECK(window.manager().run(0).config().name == "slow-3");
     }
 
     section("stop a run, then remove it");

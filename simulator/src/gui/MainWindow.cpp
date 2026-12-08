@@ -21,6 +21,7 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QSplitter>
+#include <QKeySequence>
 #include <QShortcut>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -140,9 +141,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), _manager(Simulati
     _benchIntro = new Intro(this, {
         {"Add runs", "Start from the handout state points, the phase transitions, a single custom run or a saved configuration file.",
          "", Intro::Event::NONE, [=, this] { return of(_addButton); }},
-        {"Run", "START runs every run in the list in parallel. PAUSE and STOP act on all of them; REMOVE deletes the selected one.",
+        {"Run", "START runs every run in the list in parallel. PAUSE and STOP act on all of them; RESTART runs the selected ones again from the beginning; REMOVE deletes them. Shift or command click selects several runs.",
          "", Intro::Event::NONE, [=, this] { return ofAction(_startAction).united(ofAction(_removeAction)); }},
-        {"Run list", "Each row shows a run's method, state and progress. Select a row to see its results.",
+        {"Run list", "Each row shows a run's method, state and progress. Select a row to see its results; double click it to see its settings, and to change them before the run starts.",
          "", Intro::Event::NONE, [=, this] { return of(_table); }},
         {"Analysis", "Time series, autocorrelation and g(r) for the selected run. PROCESS replays a recorded transition; RESULTS lists the averages with their errors.",
          "", Intro::Event::NONE, [=, this] { return of(_tabs); }},
@@ -217,8 +218,10 @@ void MainWindow::buildToolBar() {
            "Suspend or resume all runs.");
     button("STOP", &MainWindow::stopAll,
            "Terminate all runs. Accumulated measurements are retained.");
+    _restartAction = button("RESTART", &MainWindow::restartSelected,
+           "Run the selected run again from the beginning.\nWhat it has measured so far is discarded.");
     _removeAction = button("REMOVE", &MainWindow::removeSelected,
-           "Remove the selected run from the list.");
+           "Remove the selected runs from the list (also the delete key).\nShift or command click selects several.");
     bar->addSeparator();
     QMenu* file = menu("FILE", "Save the run list or export the measurements.");
     file->addAction("SAVE RUN LIST...", this, &MainWindow::saveConfig)->setToolTip("Write the run list to a configuration file.");
@@ -236,7 +239,7 @@ void MainWindow::buildTable() {
     _table->horizontalHeader()->setFont(Theme::caps(8));
     _table->setHorizontalHeaderLabels({"RUN", "METHOD", "N", "T*", "RHO*", "STATE", "PROGRESS", "RATE", "<T*>", "U/N", "P*"});
     _table->setSelectionBehavior(QAbstractItemView::SelectRows);
-    _table->setSelectionMode(QAbstractItemView::SingleSelection);
+    _table->setSelectionMode(QAbstractItemView::ExtendedSelection);   // shift and command add rows
     _table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     _table->verticalHeader()->setVisible(false);
     // every column as wide as what is in it, the bar of progress taking what is left
@@ -246,6 +249,12 @@ void MainWindow::buildTable() {
     _table->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     // the list says what a run is and how far it has got
     for (int column : {int(MEAN_T), int(ENERGY), int(PRESSURE)}) _table->setColumnHidden(column, true);
+    // the delete key takes the selected runs off the list, as REMOVE does
+    for (QKeySequence key : {QKeySequence(Qt::Key_Delete), QKeySequence(Qt::Key_Backspace)}) {
+        QShortcut* remove = new QShortcut(key, _table, nullptr, nullptr, Qt::WidgetShortcut);
+        connect(remove, &QShortcut::activated, this, &MainWindow::removeSelected);
+    }
+    connect(_table, &QTableWidget::cellDoubleClicked, this, [this](int row, int) { editRun(row); });
     connect(_table, &QTableWidget::itemSelectionChanged, this, [this] {
         updateSeries();
         updateAutocorrelation();
@@ -396,11 +405,7 @@ bool MainWindow::addRun(const RunConfig& config) {
 
     int row = _table->rowCount();
     _table->insertRow(row);
-    _table->setItem(row, NAME, cell(QString::fromStdString(c.name)));
-    _table->setItem(row, METHOD, cell(QString::fromStdString(c.method)));
-    _table->setItem(row, ATOMS, cell(QString::number(run.particles())));
-    _table->setItem(row, TEMPERATURE, cell(QString::number(c.temperature, 'g', 4)));
-    _table->setItem(row, DENSITY, cell(QString::number(c.density, 'g', 4)));
+    fillRow(row);
     for (int column : {STATE, SPEED, MEAN_T, ENERGY, PRESSURE}) _table->setItem(row, column, cell(""));
     QProgressBar* bar = new QProgressBar;
     bar->setRange(0, 1000);
@@ -410,6 +415,17 @@ bool MainWindow::addRun(const RunConfig& config) {
     updateTable();
     updateStatus();
     return true;
+}
+
+// What the run is: the columns that do not change while it goes
+void MainWindow::fillRow(int row) {
+    const Run& run = _manager.run(size_t(row));
+    const RunConfig& c = run.config();
+    _table->setItem(row, NAME, cell(QString::fromStdString(c.name)));
+    _table->setItem(row, METHOD, cell(QString::fromStdString(c.method)));
+    _table->setItem(row, ATOMS, cell(QString::number(run.particles())));
+    _table->setItem(row, TEMPERATURE, cell(QString::number(c.temperature, 'g', 4)));
+    _table->setItem(row, DENSITY, cell(QString::number(c.density, 'g', 4)));
 }
 
 void MainWindow::addRuns(const std::vector<RunConfig>& configs) {
@@ -426,12 +442,24 @@ bool MainWindow::loadConfigFile(const QString& path) {
     return true;
 }
 
+// The run the plots show: the row clicked last, if it is among the selected ones
 int MainWindow::selectedRun() const {
-    QList<QTableWidgetItem*> selected = _table->selectedItems();
     // never a row for which there is no run
     const int runs = std::min(_table->rowCount(), int(_manager.size()));
-    if (selected.isEmpty()) return runs > 0 ? 0 : -1;
-    return selected.first()->row() < runs ? selected.first()->row() : runs - 1;
+    const std::vector<int> rows = selectedRows();
+    if (rows.empty()) return runs > 0 ? 0 : -1;
+    const int current = _table->currentRow();
+    if (std::find(rows.begin(), rows.end(), current) != rows.end()) return current;
+    return rows.front();
+}
+
+std::vector<int> MainWindow::selectedRows() const {
+    const int runs = std::min(_table->rowCount(), int(_manager.size()));
+    std::vector<int> rows;
+    for (const QModelIndex& index : _table->selectionModel()->selectedRows())
+        if (index.row() < runs) rows.push_back(index.row());
+    std::sort(rows.begin(), rows.end());
+    return rows;
 }
 
 void MainWindow::selectRun(int row) {
@@ -551,6 +579,8 @@ void MainWindow::updateStatus() {
     if (paused > 0) text += QString(", %1 paused").arg(paused);
     if (failed > 0) text += QString(", %1 failed").arg(failed);
     _status->setText(text);
+    _pauseAction->setText(paused > 0 && running == 0 ? "RESUME" : "PAUSE");
+    _pauseAction->setEnabled(running + paused > 0);
 }
 
 // The four plots of the selected run
@@ -736,6 +766,31 @@ void MainWindow::newRun() {
     if (dialog.exec() == QDialog::Accepted) addRun(dialog.config());
 }
 
+// A double click on a run shows its settings. One that has not started can be changed;
+// from one that has, OK makes a new run, so that no results are lost.
+void MainWindow::editRun(int row) {
+    if (row < 0 || row >= int(_manager.size())) return;
+    const Run& run = _manager.run(size_t(row));
+    const bool waiting = run.state() == Run::State::READY && !_manager.queued(size_t(row));
+    RunDialog dialog(_manager.factory().methods(), this);
+    dialog.setConfig(run.config());
+    dialog.setWindowTitle(waiting ? "Run settings" : "Run settings  (OK adds a new run with these)");
+    if (dialog.exec() != QDialog::Accepted) return;
+    if (!waiting) {
+        addRun(dialog.config());
+        return;
+    }
+    try {
+        _manager.replace(size_t(row), dialog.config());
+    } catch (const std::exception& e) {
+        report(e.what());
+        return;
+    }
+    fillRow(row);
+    updateTable();
+    updateStatus();
+}
+
 void MainWindow::addHackathonRuns() {
     addRuns(hackathonSet());
 }
@@ -754,11 +809,14 @@ void MainWindow::startAll() {
     updateStatus();
 }
 
+// The button follows the runs: RESUME only when something is paused and nothing is running
 void MainWindow::pauseOrResume() {
-    _paused = !_paused;
-    if (_paused) _manager.pauseAll();
+    bool running = false;
+    for (size_t i = 0; i < _manager.size(); ++i)
+        if (_manager.run(i).state() == Run::State::RUNNING) running = true;
+    if (running) _manager.pauseAll();
     else _manager.resumeAll();
-    _pauseAction->setText(_paused ? "RESUME" : "PAUSE");
+    updateStatus();
 }
 
 void MainWindow::stopAll() {
@@ -767,17 +825,40 @@ void MainWindow::stopAll() {
     updateStatus();
 }
 
+void MainWindow::restartSelected() {
+    const std::vector<int> rows = selectedRows();
+    if (rows.empty()) return;
+    waitForSummaries();
+    for (int row : rows) {
+        _manager.restart(size_t(row));
+        Track& track = _tracks[row];
+        track.samples.clear();
+        track.frames.clear();
+        track.summary = Summary();
+        track.summarized = false;
+    }
+    updateTable();
+    updateStatus();
+    updateSeries();
+    updateRdf();
+    updateAutocorrelation();
+    updateProcess();
+    updateResults();
+}
+
 void MainWindow::removeSelected() {
-    int row = selectedRun();
-    if (row < 0) return;
+    const std::vector<int> rows = selectedRows();
+    if (rows.empty()) return;
     waitForSummaries();
     {
-        // The table says that the selection has changed while it is taking the row out
+        // The table says that the selection has changed while it is taking the rows out
         QSignalBlocker quiet(_table);
-        _manager.remove(size_t(row));
-        _tracks.erase(_tracks.begin() + row);
-        _table->removeRow(row);
-        if (_table->rowCount() > 0) _table->selectRow(std::min(row, _table->rowCount() - 1));
+        for (auto row = rows.rbegin(); row != rows.rend(); ++row) {   // from the bottom, so the rows above keep their numbers
+            _manager.remove(size_t(*row));
+            _tracks.erase(_tracks.begin() + *row);
+            _table->removeRow(*row);
+        }
+        if (_table->rowCount() > 0) _table->selectRow(std::min(rows.front(), _table->rowCount() - 1));
     }
     updateStatus();
     updateSeries();
