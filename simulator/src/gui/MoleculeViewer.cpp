@@ -44,6 +44,7 @@ MoleculeViewer::MoleculeViewer(QWidget* parent) : QWidget(parent) {
     layout->addWidget(_numbers);
 
     _viewer = new SoQtExaminerViewer(holder);
+    _viewer->setDoubleBuffer(false);
     _viewer->setDecoration(false);
     _viewer->setBackgroundColor(SbColor(float(Theme::BACKGROUND.redF()), float(Theme::BACKGROUND.greenF()),
                                         float(Theme::BACKGROUND.blueF())));

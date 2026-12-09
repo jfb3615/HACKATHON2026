@@ -26,7 +26,10 @@ static void usage() {
 }
 
 int main(int argc, char** argv) {
-    for (int i = 1; i < argc; ++i) {   // before anything is put on the screen
+#ifndef __APPLE__
+  setenv ("QT_QPA_PLATFORM", "xcb",0);
+#endif
+  for (int i = 1; i < argc; ++i) {   // before anything is put on the screen
         const std::string a = argv[i];
         if (a == "--help" || a == "-h") {
             usage();
