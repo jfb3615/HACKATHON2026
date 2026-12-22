@@ -136,3 +136,9 @@ State points of the handout:
 | Elias | Visualization |
 | Francis | Summary report |
 | Joseph F. Boudreau | Project manager |
+
+## License
+
+This project is licensed under the GNU Lesser General Public License,
+version 3 or later (`LGPL-3.0-or-later`). See [`LICENSE`](LICENSE) for the
+full license text.
