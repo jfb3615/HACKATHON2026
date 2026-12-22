@@ -10,6 +10,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Eigen3 REQUIRED)
 
 
+set(CMAKE_MACOSX_RPATH 1)
+set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
+
+
+
 file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(${target} SHARED ${SOURCES})
@@ -31,3 +36,17 @@ target_include_directories(testMC PRIVATE
 target_link_libraries(testMC PRIVATE
     MC Model Eigen3::Eigen
 )
+
+install( TARGETS testMC
+         EXPORT ${PROJECT_NAME}-export
+         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+         COMPONENT Runtime )
+
+
+install( TARGETS ${target}
+         EXPORT ${PROJECT_NAME}-export
+         RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         COMPONENT Runtime )
+
+
+

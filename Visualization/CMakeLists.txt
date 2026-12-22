@@ -10,6 +10,10 @@ find_package(SoQt CONFIG REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Gui)
 
+set(CMAKE_MACOSX_RPATH 1)
+set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
+
+
 # Library: draws whatever positions and box length it is handed.
 # It does not link Model -- the scene never touches a running simulation.
 file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
@@ -30,5 +34,18 @@ endif()
 # Test harness: owns the Models, reads one on a timer and passes the data on.
 file(GLOB VISSOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/test/*.cpp")
 
-add_executable(Vis ${VISSOURCES})
-target_link_libraries(Vis PRIVATE ${target} Model)
+add_executable(testVisualization ${VISSOURCES})
+target_link_libraries(testVisualization PRIVATE ${target} Model)
+
+
+install( TARGETS testVisualization
+         EXPORT ${PROJECT_NAME}-export
+         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+         COMPONENT Runtime )
+
+
+install( TARGETS ${target}
+         EXPORT ${PROJECT_NAME}-export
+         RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         COMPONENT Runtime )
+

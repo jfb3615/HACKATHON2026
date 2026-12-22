@@ -10,6 +10,9 @@ find_package(Threads REQUIRED)
 
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
+
+set(CMAKE_MACOSX_RPATH 1)
+set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR};${Qat_DIR}/../..")
 # runs and results over the Model, MC, MD and PostProcess packages; no window
 add_library(simulatorcore STATIC
   ${ROOT}/src/adapters/System.cpp
@@ -48,7 +51,7 @@ if(SIMULATOR_GUI)
   find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
   find_package(Qat REQUIRED)
   find_package(SoQt REQUIRED)
-  set(CMAKE_BUILD_RPATH "${Qat_DIR}/../..")
+  set(CMAKE_BUILD_RPATH "${CMAKE_INSTALL_BINDIR}:${Qat_DIR}/../..")
   set(CMAKE_AUTOMOC ON)
 
   add_library(simulatorgui STATIC
@@ -83,4 +86,30 @@ if(SIMULATOR_GUI)
   target_link_libraries(test_gui PRIVATE simulatorgui)
   add_test(NAME gui COMMAND test_gui)
   set_tests_properties(gui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+  
+  install( TARGETS argon
+  	    EXPORT ${PROJECT_NAME}-export
+   	    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   	    COMPONENT Runtime )
+
+  install( TARGETS argonbatch
+  	    EXPORT ${PROJECT_NAME}-export
+   	    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   	    COMPONENT Runtime )
+
+  install( TARGETS argondata
+  	    EXPORT ${PROJECT_NAME}-export
+   	    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   	    COMPONENT Runtime )
+
+  install( TARGETS animate
+  	    EXPORT ${PROJECT_NAME}-export
+   	    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   	    COMPONENT Runtime )
+
+  install( DIRECTORY ${ROOT}/config
+           DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/hackathon2026
+           COMPONENT Runtime )
 endif()
+
